@@ -1,0 +1,433 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Mathematical Note: General-$N$ and Tripartite $N=3$ Swapping \& Distillation}}
+\fancyhead[R]{\small\textit{Gupta, S. and Oi, D. K. L.}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\braket}[2]{\left\langle#1\middle|#2\right\rangle}
+\newcommand{\ketbra}[2]{\left|#1\right\rangle\!\left\langle#2\right|}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+
+\begin{document}
+
+\begin{flushleft}
+{\LARGE\bfseries Mathematical Note: General-$N$ and Tripartite ($N=3$) States, Kraus Operators, Probabilities, and Fidelities for GHZ, Graph/Cluster, W, and Dicke Swapping and Distillation\par}
+\vspace{0.6em}
+{\small Companion derivation note to \textit{Joint Entanglement Swapping and Distillation in Single-Satellite-to-$N$-Ground-Station Quantum Networks}.}
+\end{flushleft}
+\vspace{0.5em}
+\hrule
+\vspace{1.0em}
+
+% ==============================================================================
+\part*{Part I: General $N$-OGS Formulations ($2N$ Qubits, $\mathbb{C}^{4^N}$)}
+\addcontentsline{toc}{part}{Part I: General N-OGS Formulations}
+% ==============================================================================
+
+\section{General $N$-Link System and All Four Target State Families}
+
+\subsection{Pure and Werner $2N$-Qubit Initial States}
+Consider $N$ optical ground stations $G = (G_1,\dots,G_N)$ sharing elementary bipartite links with a central LEO satellite hub $S = (S_1,\dots,S_N)$. In register order $(G_1\dots G_N, S_1\dots S_N) \in (\mathbb{C}^2)^{\otimes 2N} \cong \mathbb{C}^{4^N}$:
+\begin{enumerate}
+  \item \textbf{Pure non-maximally entangled links:} Each arm $r \in \{1,\dots,N\}$ shares $\ket{\psi_r}_{G_r S_r} = c_r\ket{00} + s_r\ket{11}$ with $0 < \theta_r \le \pi/4$, $c_r \equiv \cos\theta_r$, $s_r \equiv \sin\theta_r$, and $a_r(0)=c_r, a_r(1)=s_r$:
+  \begin{equation}
+    \ket{\Psi_{\mathrm{init}}}_{G,S} = \sum_{\mathbf{x}\in\{0,1\}^N} \alpha_{\mathbf{x}} \ket{\mathbf{x}}_G \otimes \ket{\mathbf{x}}_S, \qquad
+    \alpha_{\mathbf{x}} = \prod_{r=1}^N a_r(x_r), \qquad
+    \rho_{\mathrm{init}}^{(2N)} = \ketbra{\Psi_{\mathrm{init}}}{\Psi_{\mathrm{init}}}.
+  \end{equation}
+  \item \textbf{Depolarizing Werner links:} Each arm $r$ shares $\rho_r = p_r\ketbra{\Phi^+}{\Phi^+} + \frac{1-p_r}{4}I_4$ with $p_r = (4F_r-1)/3$, giving $\rho_{\mathrm{init}}^{(2N)} = \bigotimes_{r=1}^N \rho_r^{(G_r S_r)}$.
+\end{enumerate}
+For any $2N$-qubit Kraus operator $K$, the outcome probability is $p = \Tr(K\rho_{\mathrm{init}}^{(2N)}K^\dagger)$ and the reduced $2^N\times 2^N$ ground-station state is $\rho_G = \frac{1}{p}\Tr_S(K\rho_{\mathrm{init}}^{(2N)}K^\dagger)$.
+
+\subsection{Explicit General-$N$ Definitions of the Four Target States}
+\begin{enumerate}
+  \item \textbf{$N$-Qubit GHZ State ($\ket{\mathrm{GHZ}_N}$):}
+  \begin{equation}
+    \ket{\mathrm{GHZ}_N} = \frac{1}{\sqrt{2}}\big(\ket{0}^{\otimes N} + \ket{1}^{\otimes N}\big), \qquad
+    \ket{\mathrm{GHZ}_{m,\mathbf{n}}}_S = \frac{1}{\sqrt{2}}\big(\ket{0,\mathbf{n}}_S + (-1)^m\ket{1,\bar{\mathbf{n}}}_S\big),
+  \end{equation}
+  for $m\in\{0,1\}$, $\mathbf{n}\in\{0,1\}^{N-1}$, and $\bar{\mathbf{n}} = \mathbf{1}\oplus\mathbf{n}$, with correction $U_{\mathrm{corr}}^{\mathrm{GHZ}}(m,\mathbf{n}) = Z_{G_1}^m \otimes \bigotimes_{r=2}^N X_{G_r}^{n_r}$.
+  \item \textbf{$N$-Qubit Graph and 1D Linear Cluster States ($\ket{G_N}, \ket{C_N}$):} For any simple graph $G=(V,E)$ on $N$ vertices,
+  \begin{equation}
+    \ket{G_N} = \prod_{(u,v)\in E}\mathrm{CZ}_{uv}\ket{+}^{\otimes N} = \frac{1}{\sqrt{2^N}}\sum_{\mathbf{x}\in\{0,1\}^N} (-1)^{q_G(\mathbf{x})}\ket{\mathbf{x}}, \qquad
+    q_G(\mathbf{x}) = \sum_{(u,v)\in E} x_u x_v \bmod 2,
+  \end{equation}
+  with orthonormal basis $\ket{G_{\mathbf{s}}}_S = (\bigotimes_{r=1}^N Z_r^{s_r})\ket{G_N}$ ($\mathbf{s}\in\{0,1\}^N$) and correction $U_G(\mathbf{s}) = \bigotimes_{r=1}^N Z_{G_r}^{s_r}$. For 1D linear cluster $\ket{C_N}$, $E = \{(r,r+1)\}_{r=1}^{N-1}$.
+  \item \textbf{$N$-Qubit W State ($\ket{W_N}$):} Single-excitation symmetric superposition ($d_1 = N$, $\omega_N = e^{2\pi i/N}$):
+  \begin{equation}
+    \ket{W_N} = \frac{1}{\sqrt{N}}\sum_{m=0}^{N-1}\ket{e_m}, \qquad
+    \ket{W_{N,j}}_S = \frac{1}{\sqrt{N}}\sum_{m=0}^{N-1}\omega_N^{jm}\ket{e_m}_S, \qquad
+    \ket{\bar{W}_{N,j}}_S = X^{\otimes N}\ket{W_{N,j}}_S,
+  \end{equation}
+  where $e_m$ is the weight-1 bitstring with a $1$ at position $m+1$ ($j\in\{0,\dots,N-1\}$).
+  \item \textbf{Generalized $N$-Qubit Dicke State ($\ket{D_N^{(k)}}$, $k\in\{1,\dots,N-1\}$):} Let $\mathcal{H}_k = \operatorname{span}\{\ket{\mathbf{x}} : |\mathbf{x}|=k\}$ of dimension $d_k = \binom{N}{k}$ enumerated by $\{\mathbf{x}^{(m)}\}_{m=0}^{d_k-1}$:
+  \begin{equation}
+    \ket{D_N^{(k)}} = \frac{1}{\sqrt{d_k}}\sum_{m=0}^{d_k-1}\ket{\mathbf{x}^{(m)}}, \qquad
+    \ket{D_{N,j}^k}_S = \frac{1}{\sqrt{d_k}}\sum_{m=0}^{d_k-1} e^{2\pi i j m/d_k}\ket{\mathbf{x}^{(m)}}_S, \quad j\in\{0,\dots,d_k-1\}.
+  \end{equation}
+\end{enumerate}
+
+\section{General-$N$ Kraus Operators for All Three Strategies and Four States}
+
+For each arm $r$, define the single-qubit Procrustean filter $K_{\mathrm{arm}}(\theta_r,0) = \diag(\tan\theta_r, 1)$ and $K_{\mathrm{arm}}(\theta_r,1) = \diag(\sqrt{1-\tan^2\theta_r}, 0)$. Note that in DtS and JSD, diagonal filters on $G_r$ or $S_r$ are equivalent. Let $K_{\mathrm{filt}}^{(N)}(\mathbf{0}) = \bigotimes_{r=1}^N K_{\mathrm{arm}}(\theta_r,0) \otimes I_{2^N}^{(S)}$.
+
+\subsection{General-$N$ GHZ ($\ket{\mathrm{GHZ}_N}$)}
+In sector $\mathbf{n}\in\{0,1\}^{N-1}$, define $a_0(\mathbf{n}) = c_1\prod_{r=2}^N a_r(n_r)$, $a_1'(\mathbf{n}) = s_1\prod_{r=2}^N a_r(1-n_r)$, $\nu_{\mathbf{n}} = \sqrt{a_0^2 + (a_1')^2}$, $u_0 = a_1'/\nu_{\mathbf{n}}$, $u_1 = a_0/\nu_{\mathbf{n}}$, and skewed vector $\ket{v_{m,\mathbf{n}}}_S = u_0\ket{0,\mathbf{n}}_S + (-1)^m u_1\ket{1,\bar{\mathbf{n}}}_S$ with $w_{m,\mathbf{n}} = [2\max(u_0^2, u_1^2)]^{-1}$:
+\begin{align}
+  K_{\mathrm{DtS}}^{\mathrm{GHZ}_N}(m,\mathbf{n}) &= U_{\mathrm{corr}}^{\mathrm{GHZ}}(m,\mathbf{n})\Big(I_{2^N}^{(G)} \otimes \ketbra{\mathrm{GHZ}_{m,\mathbf{n}}}{\mathrm{GHZ}_{m,\mathbf{n}}}_S\Big)K_{\mathrm{filt}}^{(N)}(\mathbf{0}), \\
+  K_{\mathrm{StD}}^{\mathrm{GHZ}_N}(m,\mathbf{n},o) &= \Big(K_{\mathrm{ad}}^{(\mathbf{n},o)} \otimes I_{2^{N-1}}^{(G_2\dots G_N)} \otimes I_{2^N}^{(S)}\Big)U_{\mathrm{corr}}^{\mathrm{GHZ}}(m,\mathbf{n})\Big(I_{2^N}^{(G)} \otimes \ketbra{\mathrm{GHZ}_{m,\mathbf{n}}}{\mathrm{GHZ}_{m,\mathbf{n}}}_S\Big), \\
+  K_{\mathrm{JSD}}^{\mathrm{GHZ}_N}(m,\mathbf{n}) &= U_{\mathrm{corr}}^{\mathrm{GHZ}}(m,\mathbf{n})\Big(I_{2^N}^{(G)} \otimes \sqrt{w_{m,\mathbf{n}}}\ketbra{v_{m,\mathbf{n}}}{v_{m,\mathbf{n}}}_S\Big),
+\end{align}
+where $K_{\mathrm{ad}}^{(\mathbf{n},0)} = \diag(\min(1,a_1'/a_0),\, \min(1,a_0/a_1'))$, $K_{\mathrm{fail}}^{\mathrm{JSD}} = I_{2^N}^{(G)} \otimes (I_{2^N} - \sum_{m,\mathbf{n}} w_{m,\mathbf{n}}\ketbra{v_{m,\mathbf{n}}}{v_{m,\mathbf{n}}})^{1/2}_S$, $P_{\mathrm{DtS}}^{\mathrm{sync}} = \prod_{r=1}^N (2\sin^2\theta_r)$, and $P_{\mathrm{JSD}} = P_{\mathrm{StD}} = 2\sum_{\mathbf{n}}\min(a_0(\mathbf{n})^2, a_1'(\mathbf{n})^2)$.
+
+\subsection{General-$N$ Graph and Cluster States ($\ket{G_N}, \ket{C_N}$)}
+Because $\ket{G_N}$ has full $2^N$ support, let $\hat{F}_{\mathrm{PDL}}^{(S)} = \bigotimes_{r=1}^N K_{\mathrm{arm}}(\theta_r,0)$ on $S$, and define the normalized skewed graph-basis vectors $\ket{v_{\mathbf{s}}}_S = \hat{F}_{\mathrm{PDL}}^{(S)}\ket{G_{\mathbf{s}}}_S / \sqrt{w_{\mathbf{s}}}$ with $w_{\mathbf{s}} = \bra{G_{\mathbf{s}}}(\hat{F}_{\mathrm{PDL}}^{(S)})^\dagger\hat{F}_{\mathrm{PDL}}^{(S)}\ket{G_{\mathbf{s}}} = \prod_{r=1}^N \frac{1}{2\cos^2\theta_r}$ (so $\ketbra{G_{\mathbf{s}}}{G_{\mathbf{s}}}\hat{F}_{\mathrm{PDL}}^{(S)} = \sqrt{w_{\mathbf{s}}}\ketbra{G_{\mathbf{s}}}{v_{\mathbf{s}}}$):
+\begin{align}
+  K_{\mathrm{DtS}}^{G_N}(\mathbf{s}) &= U_G(\mathbf{s})\Big(I_{2^N}^{(G)} \otimes \ketbra{G_{\mathbf{s}}}{G_{\mathbf{s}}}_S\Big)K_{\mathrm{filt}}^{(N)}(\mathbf{0}), \\
+  K_{\mathrm{StD}}^{G_N}(\mathbf{s},\mathbf{o}) &= \Big(\bigotimes_{r=1}^N K_{\mathrm{arm}}(\theta_r, o_r) \otimes I_{2^N}^{(S)}\Big)U_G(\mathbf{s})\Big(I_{2^N}^{(G)} \otimes \ketbra{G_{\mathbf{s}}}{G_{\mathbf{s}}}_S\Big), \\
+  K_{\mathrm{JSD}}^{G_N}(\mathbf{s}) &= U_G(\mathbf{s})\Big(I_{2^N}^{(G)} \otimes \sqrt{w_{\mathbf{s}}}\ketbra{v_{\mathbf{s}}}{v_{\mathbf{s}}}_S\Big), \qquad
+  K_{\mathrm{fail}}^{G_N} = I_{2^N}^{(G)} \otimes \Big(I_{2^N} - (\hat{F}_{\mathrm{PDL}}^{(S)})^\dagger\hat{F}_{\mathrm{PDL}}^{(S)}\Big)_S^{\!1/2}.
+\end{align}
+All three standard-basis strategies achieve $P_{\mathrm{JSD}}^{\mathrm{std}}(G_N) = P_{\mathrm{StD}}(G_N) = P_{\mathrm{DtS}}^{\mathrm{sync}}(G_N) = \prod_{r=1}^N (2\sin^2\theta_r)$ with $F_{G_N} = 1$, while JSD moves all $N$ filters onto $S$.
+
+\paragraph{Hadamard-Compressed JSD for 2-Colorable Graphs:} For any bipartite graph $G=(A\sqcup B, E)$ (such as $\ket{C_N}$ with $A=\{1,3,\dots\}$), applying $U_H = \bigotimes_{r\in A} H_r$ compresses the support of every basis state $\ket{\widetilde{G}_{\mathbf{s}}} = U_H\ket{G_{\mathbf{s}}}$ from $2^N$ terms down to $2^{|B|} = 2^{\lfloor N/2\rfloor}$ disjoint-sector terms. Defining skewed vectors $\ket{\tilde{v}_{\mathbf{s}}}_S \propto \sum_{\mathbf{x}\in\operatorname{supp}(\widetilde{G}_{\mathbf{s}})} \tilde{g}_{\mathbf{s}}(\mathbf{x})\alpha_{\mathbf{x}}^{-1}\ket{\mathbf{x}}_S$ and $K_{\mathrm{JSD}}^{\mathrm{comp}}(\mathbf{s}) = (U_H^{(G)} U_G(\mathbf{s}))(I_{2^N}^{(G)} \otimes \sqrt{\tilde{w}_{\mathbf{s}}}\ketbra{\tilde{v}_{\mathbf{s}}}{\tilde{v}_{\mathbf{s}}}_S)$ yields $P_{\mathrm{JSD}}^{\mathrm{comp}}(G_N) = \sum_{\mathbf{s}} \min_{\mathbf{x}\in\operatorname{supp}(\widetilde{G}_{\mathbf{s}})} \alpha_{\mathbf{x}}^2$ with $F_{G_N}=1$ and zero OGS filtering (only local unitary $H_r$ on $A$), boosting $\ket{C_N}$ at $\theta=30^\circ$ by $2.50\times$ ($N=3,4$), $4.25\times$ ($N=5,6$), and $9.31\times$ ($N=9,10$).
+
+\subsection{General-$N$ W State ($\ket{W_N}$) and Generalized Dicke State ($\ket{D_N^{(k)}}$)}
+Since $\ket{W_N} = \ket{D_N^{(1)}}$ (and $\ket{\bar{W}_N} = \ket{D_N^{(N-1)}}$ via $X^{\otimes N}$), we write the unified Kraus operators for any excitation sector $\mathcal{H}_k$ ($k\in\{1,\dots,N-1\}$, $d_k=\binom{N}{k}$). Let $U_{\mathrm{phase}}(k,j)\ket{\mathbf{x}^{(m)}} = e^{-2\pi i j m/d_k}\ket{\mathbf{x}^{(m)}}$ and define the skewed Dicke vectors $\ket{v_{k,j}}_S = \frac{1}{\nu_k}\sum_{m=0}^{d_k-1} e^{2\pi i j m/d_k}\alpha_{\mathbf{x}^{(m)}}^{-1}\ket{\mathbf{x}^{(m)}}_S$ with $\nu_k^2 = \sum_{m=0}^{d_k-1}\alpha_{\mathbf{x}^{(m)}}^{-2}$ and $w_k = \frac{\nu_k^2}{d_k}\min_m \alpha_{\mathbf{x}^{(m)}}^2$:
+\begin{align}
+  K_{\mathrm{DtS}}^{D_N^k}(k,j) &= U_{\mathrm{phase}}(k,j)\Big(I_{2^N}^{(G)} \otimes \ketbra{D_{N,j}^k}{D_{N,j}^k}_S\Big)K_{\mathrm{filt}}^{(N)}(\mathbf{0}), \\
+  K_{\mathrm{StD}}^{D_N^k}(k,j,o) &= K_{\mathrm{sub},G}^{(k,o)}\, U_{\mathrm{phase}}(k,j)\Big(I_{2^N}^{(G)} \otimes \ketbra{D_{N,j}^k}{D_{N,j}^k}_S\Big), \\
+  K_{\mathrm{JSD}}^{D_N^k}(k,j) &= U_{\mathrm{phase}}(k,j)\Big(I_{2^N}^{(G)} \otimes \sqrt{w_k}\ketbra{v_{k,j}}{v_{k,j}}_S\Big),
+\end{align}
+where $K_{\mathrm{sub},G}^{(k,0)} = \sum_{m=0}^{d_k-1} \frac{\min_{m'}\alpha_{\mathbf{x}^{(m')}}}{\alpha_{\mathbf{x}^{(m)}}}\ketbra{\mathbf{x}^{(m)}}{\mathbf{x}^{(m)}}_G$ equalizes the amplitudes inside $\mathcal{H}_k$ at the ground stations (trivial identity $I_{\mathcal{H}_k}$ for symmetric links $\theta_r = \theta$!). Setting $k=1$ (and adding $k=N-1$ via $X^{\otimes N}$) gives $\ket{W_N}$:
+\begin{equation}
+  P_{\mathrm{DtS}}^{\mathrm{sync}}(D_N^k) = \frac{d_k}{2^N}\prod_{r=1}^N (2\sin^2\theta_r), \qquad
+  P_{\mathrm{JSD}}(D_N^k) = P_{\mathrm{StD}}(D_N^k) = d_k \min_{|\mathbf{x}|=k}\alpha_{\mathbf{x}}^2 \xrightarrow{\text{sym }\theta} \binom{N}{k}c^{2(N-k)}s^{2k}.
+\end{equation}
+For $W_N$ including both $\mathcal{H}_1$ and $\mathcal{H}_{N-1}$ at symmetric $\theta$: $P_{\mathrm{DtS}}^{\mathrm{sync}}(W_N) = 2N\sin^{2N}\theta$ and $P_{\mathrm{JSD}}(W_N) = N(c^{2(N-1)}s^2 + s^{2(N-1)}c^2)$.
+
+% ==============================================================================
+\part*{Part II: Explicit $N=3$ Tripartite Formulations ($6$ Qubits, $64\times 64$ Space)}
+\addcontentsline{toc}{part}{Part II: Explicit N=3 Tripartite Formulations}
+% ==============================================================================
+
+\section{3-Link 6-Qubit System, Ordering, and Partial Trace}
+For $N=3$ links $(A,X)$, $(B,Y)$, $(C,Z)$, we order the six qubits as $(A, B, C, X, Y, Z) \in (\mathbb{C}^2)^{\otimes 6} \cong \mathbb{C}^{64}$:
+\begin{equation}
+  \ket{\Psi_{\mathrm{init}}}^{(6)} = \sum_{i,j,k\in\{0,1\}} a_1(i)a_2(j)a_3(k)\ket{i}_A\ket{j}_B\ket{k}_C\ket{i}_X\ket{j}_Y\ket{k}_Z, \qquad
+  \rho_{ABC} = \frac{1}{p}\Tr_{XYZ}(\rho_{\mathrm{post}}),
+\end{equation}
+with $\big[\Tr_{XYZ}(\rho_{\mathrm{post}})\big]_{i,j} = \sum_{k=1}^8 (\rho_{\mathrm{post}})_{8(i-1)+k,\, 8(j-1)+k}$ ($i,j\in\{1,\dots,8\}$).
+
+\section{Explicit $N=3$ States and $64\times 64$ Kraus Operators for All Four Targets}
+
+\subsection{1. Tripartite GHZ State ($\ket{\mathrm{GHZ}_3}$): Explicit Pen-and-Paper Derivation}
+
+\subsubsection*{Step 1: Three-Link Initial State in Full Ket Notation}
+We start with three elementary pure skewed links connecting ground qubits $(G_1, G_2, G_3)$ to satellite memory qubits $(S_1, S_2, S_3)$ ($c_i = \cos\theta_i \ge s_i = \sin\theta_i > 0$):
+\begin{equation}
+  \ket{\Psi_{\mathrm{init}}} = \big(c_1\ket{00}_{G_1 S_1} + s_1\ket{11}_{G_1 S_1}\big) \otimes \big(c_2\ket{00}_{G_2 S_2} + s_2\ket{11}_{G_2 S_2}\big) \otimes \big(c_3\ket{00}_{G_3 S_3} + s_3\ket{11}_{G_3 S_3}\big).
+\end{equation}
+Expanding the tensor product explicitly and reordering into $(G_1 G_2 G_3,\, S_1 S_2 S_3)$ gives all $8$ computational-basis terms grouped into four $2$-dimensional GHZ sectors:
+\begin{align}
+  \ket{\Psi_{\mathrm{init}}}_{GS}
+  &= \big(c_1 c_2 c_3\,\ket{000}_G\ket{000}_S + s_1 s_2 s_3\,\ket{111}_G\ket{111}_S\big) \nonumber\\
+  &\quad + \big(c_1 c_2 s_3\,\ket{001}_G\ket{001}_S + s_1 s_2 c_3\,\ket{110}_G\ket{110}_S\big) \nonumber\\
+  &\quad + \big(c_1 s_2 c_3\,\ket{010}_G\ket{010}_S + s_1 c_2 s_3\,\ket{101}_G\ket{101}_S\big) \nonumber\\
+  &\quad + \big(c_1 s_2 s_3\,\ket{011}_G\ket{011}_S + s_1 c_2 c_3\,\ket{100}_G\ket{100}_S\big).
+  \label{eq:psi_init_3link_explicit}
+\end{align}
+
+\subsubsection*{Step 2: All 9 Satellite POVMs (8 Success + 1 Failure)}
+The satellite applies a $9$-outcome POVM $\{\hat{E}_1,\hat{E}_2,\ldots,\hat{E}_8,\hat{E}_9\}$ exclusively on $(S_1 S_2 S_3)$. Define the $8$ normalized skewed satellite kets $\ket{v_1}_S,\ldots,\ket{v_8}_S$ and sector saturation weights $w_{00}, w_{01}, w_{10}, w_{11}$:
+\begin{align}
+  \ket{v_{1,2}}_S &= \frac{s_1 s_2 s_3\,\ket{000}_S \pm c_1 c_2 c_3\,\ket{111}_S}{\sqrt{c_1^2 c_2^2 c_3^2 + s_1^2 s_2^2 s_3^2}}, &
+  w_{00} &= \frac{c_1^2 c_2^2 c_3^2 + s_1^2 s_2^2 s_3^2}{2\max(c_1^2 c_2^2 c_3^2,\, s_1^2 s_2^2 s_3^2)}, \\
+  \ket{v_{3,4}}_S &= \frac{s_1 s_2 c_3\,\ket{001}_S \pm c_1 c_2 s_3\,\ket{110}_S}{\sqrt{c_1^2 c_2^2 s_3^2 + s_1^2 s_2^2 c_3^2}}, &
+  w_{01} &= \frac{c_1^2 c_2^2 s_3^2 + s_1^2 s_2^2 c_3^2}{2\max(c_1^2 c_2^2 s_3^2,\, s_1^2 s_2^2 c_3^2)}, \\
+  \ket{v_{5,6}}_S &= \frac{s_1 c_2 s_3\,\ket{010}_S \pm c_1 s_2 c_3\,\ket{101}_S}{\sqrt{c_1^2 s_2^2 c_3^2 + s_1^2 c_2^2 s_3^2}}, &
+  w_{10} &= \frac{c_1^2 s_2^2 c_3^2 + s_1^2 c_2^2 s_3^2}{2\max(c_1^2 s_2^2 c_3^2,\, s_1^2 c_2^2 s_3^2)}, \\
+  \ket{v_{7,8}}_S &= \frac{s_1 c_2 c_3\,\ket{011}_S \pm c_1 s_2 s_3\,\ket{100}_S}{\sqrt{c_1^2 s_2^2 s_3^2 + s_1^2 c_2^2 c_3^2}}, &
+  w_{11} &= \frac{c_1^2 s_2^2 s_3^2 + s_1^2 c_2^2 c_3^2}{2\max(c_1^2 s_2^2 s_3^2,\, s_1^2 c_2^2 c_3^2)}.
+\end{align}
+The $8$ success POVM elements and corresponding $6$-qubit Kraus operators are:
+\begin{align}
+  \hat{E}_1 &= w_{00}\ketbra{v_1}{v_1}_S, & \hat{K}_1 &= \big(I_1 \otimes I_2 \otimes I_3\big)_G \otimes \sqrt{w_{00}}\ketbra{v_1}{v_1}_S, \\
+  \hat{E}_2 &= w_{00}\ketbra{v_2}{v_2}_S, & \hat{K}_2 &= \big(Z_1 \otimes I_2 \otimes I_3\big)_G \otimes \sqrt{w_{00}}\ketbra{v_2}{v_2}_S, \\
+  \hat{E}_3 &= w_{01}\ketbra{v_3}{v_3}_S, & \hat{K}_3 &= \big(I_1 \otimes I_2 \otimes X_3\big)_G \otimes \sqrt{w_{01}}\ketbra{v_3}{v_3}_S, \\
+  \hat{E}_4 &= w_{01}\ketbra{v_4}{v_4}_S, & \hat{K}_4 &= \big(Z_1 \otimes I_2 \otimes X_3\big)_G \otimes \sqrt{w_{01}}\ketbra{v_4}{v_4}_S, \\
+  \hat{E}_5 &= w_{10}\ketbra{v_5}{v_5}_S, & \hat{K}_5 &= \big(I_1 \otimes X_2 \otimes I_3\big)_G \otimes \sqrt{w_{10}}\ketbra{v_5}{v_5}_S, \\
+  \hat{E}_6 &= w_{10}\ketbra{v_6}{v_6}_S, & \hat{K}_6 &= \big(Z_1 \otimes X_2 \otimes I_3\big)_G \otimes \sqrt{w_{10}}\ketbra{v_6}{v_6}_S, \\
+  \hat{E}_7 &= w_{11}\ketbra{v_7}{v_7}_S, & \hat{K}_7 &= \big(I_1 \otimes X_2 \otimes X_3\big)_G \otimes \sqrt{w_{11}}\ketbra{v_7}{v_7}_S, \\
+  \hat{E}_8 &= w_{11}\ketbra{v_8}{v_8}_S, & \hat{K}_8 &= \big(Z_1 \otimes X_2 \otimes X_3\big)_G \otimes \sqrt{w_{11}}\ketbra{v_8}{v_8}_S.
+\end{align}
+Summing each intra-sector pair cancels all off-diagonal terms:
+\begin{align}
+  \hat{E}_1 + \hat{E}_2 &= \frac{s_1^2 s_2^2 s_3^2\,\ketbra{000}{000}_S + c_1^2 c_2^2 c_3^2\,\ketbra{111}{111}_S}{\max(c_1^2 c_2^2 c_3^2,\, s_1^2 s_2^2 s_3^2)}, \\
+  \hat{E}_3 + \hat{E}_4 &= \frac{s_1^2 s_2^2 c_3^2\,\ketbra{001}{001}_S + c_1^2 c_2^2 s_3^2\,\ketbra{110}{110}_S}{\max(c_1^2 c_2^2 s_3^2,\, s_1^2 s_2^2 c_3^2)}, \\
+  \hat{E}_5 + \hat{E}_6 &= \frac{s_1^2 c_2^2 s_3^2\,\ketbra{010}{010}_S + c_1^2 s_2^2 c_3^2\,\ketbra{101}{101}_S}{\max(c_1^2 s_2^2 c_3^2,\, s_1^2 c_2^2 s_3^2)}, \\
+  \hat{E}_7 + \hat{E}_8 &= \frac{s_1^2 c_2^2 c_3^2\,\ketbra{011}{011}_S + c_1^2 s_2^2 s_3^2\,\ketbra{100}{100}_S}{\max(c_1^2 s_2^2 s_3^2,\, s_1^2 c_2^2 c_3^2)}.
+\end{align}
+Subtracting from $\hat{I}_8^{(S)}$ yields the $9$th (failure) POVM element $\hat{E}_9 \equiv \hat{E}_{\mathrm{fail}} = \hat{I}_8^{(S)} - \sum_{j=1}^8 \hat{E}_j$ and Kraus operator $\hat{K}_9 = \hat{I}_8^{(G)} \otimes \sqrt{\hat{E}_9}$:
+\begin{align}
+  \hat{E}_9 &= \left(1 - \frac{\min(c_1^2 c_2^2 c_3^2, s_1^2 s_2^2 s_3^2)}{\max(c_1^2 c_2^2 c_3^2, s_1^2 s_2^2 s_3^2)}\right)\ketbra{\mathbf{x}_1}{\mathbf{x}_1}_S
+             + \left(1 - \frac{\min(c_1^2 c_2^2 s_3^2, s_1^2 s_2^2 c_3^2)}{\max(c_1^2 c_2^2 s_3^2, s_1^2 s_2^2 c_3^2)}\right)\ketbra{\mathbf{x}_2}{\mathbf{x}_2}_S \nonumber\\
+            &\quad + \left(1 - \frac{\min(c_1^2 s_2^2 c_3^2, s_1^2 c_2^2 s_3^2)}{\max(c_1^2 s_2^2 c_3^2, s_1^2 c_2^2 s_3^2)}\right)\ketbra{\mathbf{x}_3}{\mathbf{x}_3}_S
+             + \left(1 - \frac{\min(c_1^2 s_2^2 s_3^2, s_1^2 c_2^2 c_3^2)}{\max(c_1^2 s_2^2 s_3^2, s_1^2 c_2^2 c_3^2)}\right)\ketbra{\mathbf{x}_4}{\mathbf{x}_4}_S,
+\end{align}
+where $\ket{\mathbf{x}_1}_S = \ket{000}_S$ if $c_1 c_2 c_3 \ge s_1 s_2 s_3$ (else $\ket{111}_S$), $\ket{\mathbf{x}_2}_S = \ket{001}_S$ if $c_1 c_2 s_3 \ge s_1 s_2 c_3$ (else $\ket{110}_S$), $\ket{\mathbf{x}_3}_S = \ket{010}_S$ if $c_1 s_2 c_3 \ge s_1 c_2 s_3$ (else $\ket{101}_S$), and $\ket{\mathbf{x}_4}_S = \ket{011}_S$ if $c_1 s_2 s_3 \ge s_1 c_2 c_3$ (else $\ket{100}_S$). For symmetric links ($c > s$), $\hat{E}_9$ simplifies to
+\begin{equation}
+  \hat{E}_9^{\mathrm{sym}} = \left(1 - \frac{s^6}{c^6}\right)\ketbra{000}{000}_S + \left(1 - \frac{s^2}{c^2}\right)\Big(\ketbra{001}{001}_S + \ketbra{010}{010}_S + \ketbra{100}{100}_S\Big).
+\end{equation}
+
+\subsubsection*{Step 3: Explicit Orthogonality Analysis of the 9 POVM Elements}
+\begin{enumerate}
+  \item \emph{Across different sectors:} Vectors from distinct sectors live in disjoint computational-basis subspaces, so $\braket{v_j}{v_l}_S = 0$ and $\hat{E}_j \hat{E}_l = 0$ whenever $j,l$ belong to different sectors.
+  \item \emph{Within the same sector (non-orthogonal!):} Taking inner products within each pair gives:
+  \begin{align}
+    \braket{v_1}{v_2}_S &= \frac{s_1^2 s_2^2 s_3^2 - c_1^2 c_2^2 c_3^2}{c_1^2 c_2^2 c_3^2 + s_1^2 s_2^2 s_3^2} \neq 0, &
+    \braket{v_3}{v_4}_S &= \frac{s_1^2 s_2^2 c_3^2 - c_1^2 c_2^2 s_3^2}{c_1^2 c_2^2 s_3^2 + s_1^2 s_2^2 c_3^2} \neq 0, \nonumber\\
+    \braket{v_5}{v_6}_S &= \frac{s_1^2 c_2^2 s_3^2 - c_1^2 s_2^2 c_3^2}{c_1^2 s_2^2 c_3^2 + s_1^2 c_2^2 s_3^2} \neq 0, &
+    \braket{v_7}{v_8}_S &= \frac{s_1^2 c_2^2 c_3^2 - c_1^2 s_2^2 s_3^2}{c_1^2 s_2^2 s_3^2 + s_1^2 c_2^2 c_3^2} \neq 0.
+  \end{align}
+  Thus, $\hat{E}_1,\ldots,\hat{E}_8$ are \textbf{non-orthogonal within each sector} (for any skewed $\theta_i \neq \pi/4$), which is why they form a generalized POVM rather than a projective measurement.
+  \item \emph{Success vs.\ failure $\hat{E}_9$ (non-orthogonal):} On the dominant basis state $\ket{\mathbf{x}_r}_S$ of each imbalanced sector, $\bra{\mathbf{x}_r}\hat{E}_9\ket{\mathbf{x}_r} > 0$ and $\braket{v_j}{\mathbf{x}_r} \neq 0$, so $\hat{E}_j \hat{E}_9 \neq 0$ whenever the sector is imbalanced.
+\end{enumerate}
+
+\subsubsection*{Step 4: Explicit Multiplications, Individual $P_{\mathrm{succ}}^{(j)}$, and Post-Measured States (All 8 Success Cases)}
+We compute $\hat{K}_j\ket{\Psi_{\mathrm{init}}}_{GS}$ explicitly for each of the $8$ cases:
+
+\noindent\textbf{Case 1 ($\hat{K}_1$):} Since $\bra{v_1}_S$ only overlaps the $\{000,111\}$ sector,
+\begin{align}
+  \hat{K}_1\ket{\Psi_{\mathrm{init}}}_{GS}
+  &= \big(I_1\otimes I_2\otimes I_3\big)_G \otimes \sqrt{w_{00}}\ket{v_1}_S \left(\frac{s_1 s_2 s_3 \cdot c_1 c_2 c_3\ket{000}_G + c_1 c_2 c_3 \cdot s_1 s_2 s_3\ket{111}_G}{\sqrt{c_1^2 c_2^2 c_3^2 + s_1^2 s_2^2 s_3^2}}\right) \nonumber\\
+  &= \frac{\sqrt{2\,w_{00}}\,c_1 c_2 c_3 s_1 s_2 s_3}{\sqrt{c_1^2 c_2^2 c_3^2 + s_1^2 s_2^2 s_3^2}}\;\frac{\ket{000}_G + \ket{111}_G}{\sqrt{2}} \otimes \ket{v_1}_S
+  = \min(c_1 c_2 c_3,\, s_1 s_2 s_3)\,\ket{\mathrm{GHZ}_3}_G \otimes \ket{v_1}_S.
+\end{align}
+Hence $P_{\mathrm{succ}}^{(1)} = \min(c_1^2 c_2^2 c_3^2,\, s_1^2 s_2^2 s_3^2)$ ($= s^6$ for symmetric $\theta$), joint state $\ket{\mathrm{GHZ}_3}_G\otimes\ket{v_1}_S$, GS partial state $\hat{\rho}_G^{(1)} = \ketbra{\mathrm{GHZ}_3}{\mathrm{GHZ}_3}_G$ ($F=1$), and satellite partial state $\hat{\rho}_S^{(1)} = \ketbra{v_1}{v_1}_S$.
+
+\noindent\textbf{Case 2 ($\hat{K}_2$):}
+\begin{align}
+  \hat{K}_2\ket{\Psi_{\mathrm{init}}}_{GS}
+  &= \big(Z_1\otimes I_2\otimes I_3\big)_G\left(\frac{\sqrt{2\,w_{00}}\,c_1 c_2 c_3 s_1 s_2 s_3}{\sqrt{c_1^2 c_2^2 c_3^2 + s_1^2 s_2^2 s_3^2}}\;\frac{\ket{000}_G - \ket{111}_G}{\sqrt{2}}\right) \otimes \ket{v_2}_S \nonumber\\
+  &= \min(c_1 c_2 c_3,\, s_1 s_2 s_3)\,\ket{\mathrm{GHZ}_3}_G \otimes \ket{v_2}_S.
+\end{align}
+Thus $P_{\mathrm{succ}}^{(2)} = \min(c_1^2 c_2^2 c_3^2,\, s_1^2 s_2^2 s_3^2)$ ($= s^6$), $\hat{\rho}_G^{(2)} = \ketbra{\mathrm{GHZ}_3}{\mathrm{GHZ}_3}_G$ ($F=1$), $\hat{\rho}_S^{(2)} = \ketbra{v_2}{v_2}_S$.
+
+\noindent\textbf{Case 3 ($\hat{K}_3$):}
+\begin{align}
+  \hat{K}_3\ket{\Psi_{\mathrm{init}}}_{GS}
+  &= \big(I_1\otimes I_2\otimes X_3\big)_G\left(\min(c_1 c_2 s_3,\, s_1 s_2 c_3)\,\frac{\ket{001}_G + \ket{110}_G}{\sqrt{2}}\right) \otimes \ket{v_3}_S \nonumber\\
+  &= \min(c_1 c_2 s_3,\, s_1 s_2 c_3)\,\ket{\mathrm{GHZ}_3}_G \otimes \ket{v_3}_S.
+\end{align}
+Thus $P_{\mathrm{succ}}^{(3)} = \min(c_1^2 c_2^2 s_3^2,\, s_1^2 s_2^2 c_3^2)$ ($= c^2 s^4$), $\hat{\rho}_G^{(3)} = \ketbra{\mathrm{GHZ}_3}{\mathrm{GHZ}_3}_G$ ($F=1$), $\hat{\rho}_S^{(3)} = \ketbra{v_3}{v_3}_S$.
+
+\noindent\textbf{Case 4 ($\hat{K}_4$):}
+\begin{align}
+  \hat{K}_4\ket{\Psi_{\mathrm{init}}}_{GS}
+  &= \big(Z_1\otimes I_2\otimes X_3\big)_G\left(\min(c_1 c_2 s_3,\, s_1 s_2 c_3)\,\frac{\ket{001}_G - \ket{110}_G}{\sqrt{2}}\right) \otimes \ket{v_4}_S \nonumber\\
+  &= \min(c_1 c_2 s_3,\, s_1 s_2 c_3)\,\ket{\mathrm{GHZ}_3}_G \otimes \ket{v_4}_S.
+\end{align}
+Thus $P_{\mathrm{succ}}^{(4)} = \min(c_1^2 c_2^2 s_3^2,\, s_1^2 s_2^2 c_3^2)$ ($= c^2 s^4$), $\hat{\rho}_G^{(4)} = \ketbra{\mathrm{GHZ}_3}{\mathrm{GHZ}_3}_G$ ($F=1$), $\hat{\rho}_S^{(4)} = \ketbra{v_4}{v_4}_S$.
+
+\noindent\textbf{Case 5 ($\hat{K}_5$):}
+\begin{align}
+  \hat{K}_5\ket{\Psi_{\mathrm{init}}}_{GS}
+  &= \big(I_1\otimes X_2\otimes I_3\big)_G\left(\min(c_1 s_2 c_3,\, s_1 c_2 s_3)\,\frac{\ket{010}_G + \ket{101}_G}{\sqrt{2}}\right) \otimes \ket{v_5}_S \nonumber\\
+  &= \min(c_1 s_2 c_3,\, s_1 c_2 s_3)\,\ket{\mathrm{GHZ}_3}_G \otimes \ket{v_5}_S.
+\end{align}
+Thus $P_{\mathrm{succ}}^{(5)} = \min(c_1^2 s_2^2 c_3^2,\, s_1^2 c_2^2 s_3^2)$ ($= c^2 s^4$), $\hat{\rho}_G^{(5)} = \ketbra{\mathrm{GHZ}_3}{\mathrm{GHZ}_3}_G$ ($F=1$), $\hat{\rho}_S^{(5)} = \ketbra{v_5}{v_5}_S$.
+
+\noindent\textbf{Case 6 ($\hat{K}_6$):}
+\begin{align}
+  \hat{K}_6\ket{\Psi_{\mathrm{init}}}_{GS}
+  &= \big(Z_1\otimes X_2\otimes I_3\big)_G\left(\min(c_1 s_2 c_3,\, s_1 c_2 s_3)\,\frac{\ket{010}_G - \ket{101}_G}{\sqrt{2}}\right) \otimes \ket{v_6}_S \nonumber\\
+  &= \min(c_1 s_2 c_3,\, s_1 c_2 s_3)\,\ket{\mathrm{GHZ}_3}_G \otimes \ket{v_6}_S.
+\end{align}
+Thus $P_{\mathrm{succ}}^{(6)} = \min(c_1^2 s_2^2 c_3^2,\, s_1^2 c_2^2 s_3^2)$ ($= c^2 s^4$), $\hat{\rho}_G^{(6)} = \ketbra{\mathrm{GHZ}_3}{\mathrm{GHZ}_3}_G$ ($F=1$), $\hat{\rho}_S^{(6)} = \ketbra{v_6}{v_6}_S$.
+
+\noindent\textbf{Case 7 ($\hat{K}_7$):}
+\begin{align}
+  \hat{K}_7\ket{\Psi_{\mathrm{init}}}_{GS}
+  &= \big(I_1\otimes X_2\otimes X_3\big)_G\left(\min(c_1 s_2 s_3,\, s_1 c_2 c_3)\,\frac{\ket{011}_G + \ket{100}_G}{\sqrt{2}}\right) \otimes \ket{v_7}_S \nonumber\\
+  &= \min(c_1 s_2 s_3,\, s_1 c_2 c_3)\,\ket{\mathrm{GHZ}_3}_G \otimes \ket{v_7}_S.
+\end{align}
+Thus $P_{\mathrm{succ}}^{(7)} = \min(c_1^2 s_2^2 s_3^2,\, s_1^2 c_2^2 c_3^2)$ ($= c^2 s^4$), $\hat{\rho}_G^{(7)} = \ketbra{\mathrm{GHZ}_3}{\mathrm{GHZ}_3}_G$ ($F=1$), $\hat{\rho}_S^{(7)} = \ketbra{v_7}{v_7}_S$.
+
+\noindent\textbf{Case 8 ($\hat{K}_8$):}
+\begin{align}
+  \hat{K}_8\ket{\Psi_{\mathrm{init}}}_{GS}
+  &= \big(Z_1\otimes X_2\otimes X_3\big)_G\left(\min(c_1 s_2 s_3,\, s_1 c_2 c_3)\,\frac{\ket{011}_G - \ket{100}_G}{\sqrt{2}}\right) \otimes \ket{v_8}_S \nonumber\\
+  &= \min(c_1 s_2 s_3,\, s_1 c_2 c_3)\,\ket{\mathrm{GHZ}_3}_G \otimes \ket{v_8}_S.
+\end{align}
+Thus $P_{\mathrm{succ}}^{(8)} = \min(c_1^2 s_2^2 s_3^2,\, s_1^2 c_2^2 c_3^2)$ ($= c^2 s^4$), $\hat{\rho}_G^{(8)} = \ketbra{\mathrm{GHZ}_3}{\mathrm{GHZ}_3}_G$ ($F=1$), $\hat{\rho}_S^{(8)} = \ketbra{v_8}{v_8}_S$.
+
+Summing all $8$ cases gives $P_{\mathrm{JSD}}^{\mathrm{GHZ}_3} = 2\min(c_1^2 c_2^2 c_3^2, s_1^2 s_2^2 s_3^2) + 2\min(c_1^2 c_2^2 s_3^2, s_1^2 s_2^2 c_3^2) + 2\min(c_1^2 s_2^2 c_3^2, s_1^2 c_2^2 s_3^2) + 2\min(c_1^2 s_2^2 s_3^2, s_1^2 c_2^2 c_3^2)$, which for symmetric $\theta$ reduces to $2s^6 + 6c^2 s^4$ ($= \frac{5}{16}$ at $\theta = 30^\circ$).
+
+\subsubsection*{Step 5: Explicit Multiplication for Case 9 (Failure) and Second Swap to Rescue $\ket{W_3}_G$}
+Applying $\hat{K}_9 = \hat{I}_8^{(G)} \otimes \sqrt{\hat{E}_9}$ to $\ket{\Psi_{\mathrm{init}}}_{GS}$ gives the unnormalized failure state:
+\begin{align}
+  \hat{K}_9\ket{\Psi_{\mathrm{init}}}_{GS}
+  &= \sqrt{\big|c_1^2 c_2^2 c_3^2 - s_1^2 s_2^2 s_3^2\big|}\,\ket{\mathbf{x}_1}_G\ket{\mathbf{x}_1}_S
+   + \sqrt{\big|c_1^2 c_2^2 s_3^2 - s_1^2 s_2^2 c_3^2\big|}\,\ket{\mathbf{x}_2}_G\ket{\mathbf{x}_2}_S \nonumber\\
+  &\quad + \sqrt{\big|c_1^2 s_2^2 c_3^2 - s_1^2 c_2^2 s_3^2\big|}\,\ket{\mathbf{x}_3}_G\ket{\mathbf{x}_3}_S
+   + \sqrt{\big|c_1^2 s_2^2 s_3^2 - s_1^2 c_2^2 c_3^2\big|}\,\ket{\mathbf{x}_4}_G\ket{\mathbf{x}_4}_S,
+\end{align}
+with $P_{\mathrm{fail}} = 1 - P_{\mathrm{JSD}}^{\mathrm{GHZ}_3}$. For symmetric links ($c > s$), the normalized joint state is
+\begin{equation}
+  \begin{aligned}
+    \ket{\Psi_{\mathrm{fail}}(\theta)}_{GS} &= \frac{1}{\sqrt{1 - 2s^6 - 6c^2 s^4}}\Big[\sqrt{c^6 - s^6}\,\ket{000}_G\ket{000}_S \\
+    &\qquad + cs\sqrt{c^2 - s^2}\,\big(\ket{001}_G\ket{001}_S + \ket{010}_G\ket{010}_S + \ket{100}_G\ket{100}_S\big)\Big].
+  \end{aligned}
+\end{equation}
+Tracing out either subsystem gives identical rank-$4$ mixed states at the ground stations and satellite:
+\begin{equation}
+  \begin{aligned}
+    \hat{\rho}_G^{\mathrm{fail}}(\theta) &= \hat{\rho}_S^{\mathrm{fail}}(\theta) \\
+    &= \frac{(c^6 - s^6)\ketbra{000}{000} + c^2 s^2(c^2 - s^2)\big(\ketbra{001}{001} + \ketbra{010}{010} + \ketbra{100}{100}\big)}{1 - 2s^6 - 6c^2 s^4}.
+  \end{aligned}
+\end{equation}
+
+\noindent\textbf{Second swap on $S$ to obtain exact $\ket{W_3}_G$ ($F_{W_3} = 1$):} Keeping $(S_1 S_2 S_3)$ coherent before tracing out, the satellite performs a second $4$-outcome projective measurement
+\begin{equation}
+  \Big\{\hat{\Pi}_{\mathrm{fail}}^{(2)} = \ketbra{000}{000}_S,\;\; \hat{\Pi}_0^{(2)} = \ketbra{W_3^{(0)}}{W_3^{(0)}}_S,\;\; \hat{\Pi}_1^{(2)} = \ketbra{W_3^{(1)}}{W_3^{(1)}}_S,\;\; \hat{\Pi}_2^{(2)} = \ketbra{W_3^{(2)}}{W_3^{(2)}}_S\Big\},
+\end{equation}
+where ($\omega = e^{2\pi i/3}$, $k\in\{0,1,2\}$):
+\begin{equation}
+  \ket{W_3^{(k)}}_S = \frac{1}{\sqrt{3}}\big(\ket{001}_S + \omega^k\ket{010}_S + \omega^{2k}\ket{100}_S\big).
+\end{equation}
+\begin{itemize}
+  \item \emph{First projector ($\hat{\Pi}_{\mathrm{fail}}^{(2)} = \ketbra{000}{000}_S$, second-stage failure):} Projects $(G,S)$ onto the unentangled product state $\ket{000}_G \otimes \ket{000}_S$ with conditional probability $P_{\mathrm{fail}\mid\hat{E}_9}^{(2)} = \frac{c^6 - s^6}{P_{\mathrm{fail}}(\theta)}$ (and overall two-step probability $c^6 - s^6 = \frac{13}{32}$ at $\theta=30^\circ$).
+  \item \emph{Remaining three projectors ($\hat{\Pi}_k^{(2)} = \ketbra{W_3^{(k)}}{W_3^{(k)}}_S$, $k\in\{0,1,2\}$):} Explicitly multiplying $\big(\hat{U}_{\mathrm{corr}}^W(k)\otimes\ketbra{W_3^{(k)}}{W_3^{(k)}}_S\big)\ket{\Psi_{\mathrm{fail}}(\theta)}_{GS}$ with $\hat{U}_{\mathrm{corr}}^W(k) = \diag(1,\omega^{2k})_1 \otimes \diag(1,\omega^k)_2 \otimes I_3$ gives:
+  \begin{align}
+    \hat{K}_{\mathrm{rescue}}^{(k)}\ket{\Psi_{\mathrm{fail}}(\theta)}_{GS}
+    &= \frac{cs\sqrt{c^2 - s^2}}{\sqrt{P_{\mathrm{fail}}(\theta)}}\;\hat{U}_{\mathrm{corr}}^W(k)\left(\frac{\ket{001}_G + \omega^{-k}\ket{010}_G + \omega^{-2k}\ket{100}_G}{\sqrt{3}}\right) \otimes \ket{W_3^{(k)}}_S \nonumber\\
+    &= \frac{cs\sqrt{c^2 - s^2}}{\sqrt{P_{\mathrm{fail}}(\theta)}}\;\underbrace{\frac{\ket{001}_G + \ket{010}_G + \ket{100}_G}{\sqrt{3}}}_{\displaystyle \ket{W_3}_G\;\;(F_{W_3}=1)} \otimes \ket{W_3^{(k)}}_S.
+  \end{align}
+  Here the ground stations obtain exact $\ket{W_3}_G$ ($F_{W_3}=1$), while the satellite register $S$ collapses to $\ket{W_3^{(k)}}_S$ (which is mapped to a single computational-basis product state $\ket{k}_S$ if the satellite applies the inverse $W$-basis unitary $\hat{U}_W^\dagger$ prior to $Z$-basis detection).
+\end{itemize}
+Each successful outcome $k\in\{0,1,2\}$ occurs with conditional probability $P_{\mathrm{cond}}^{(k)} = \frac{c^2 s^2(c^2 - s^2)}{P_{\mathrm{fail}}(\theta)}$ given $\hat{E}_9$, so the conditional rescue probability is $P_{\mathrm{rescue}\mid\hat{E}_9}^{W_3}(\theta) = \frac{3c^2 s^2(c^2 - s^2)}{P_{\mathrm{fail}}(\theta)}$ ($= \frac{9}{22} < 1$ at $\theta = 30^\circ$, because the $\ketbra{000}{000}_S$ outcome fails). Multiplied by $P_{\mathrm{fail}}(\theta)$, the overall two-step $\ket{W_3}_G$ probability from $\ket{\Psi_{\mathrm{init}}}$ is
+\begin{equation}
+  P_{\mathrm{rescue}}^{W_3}(\theta) = P_{\mathrm{fail}}(\theta)\sum_{k=0}^2 P_{\mathrm{cond}}^{(k)} = 3c^2 s^2(c^2 - s^2) \xrightarrow{\theta=30^\circ} \frac{9}{32} = 0.28125,
+\end{equation}
+raising the total unit-fidelity tripartite GME yield from $\frac{5}{16} = 0.3125$ to $\frac{5}{16} + \frac{9}{32} = \frac{19}{32} = 0.59375$. For general asymmetric $\theta_i$, a Procrustean Fourier--Dicke POVM on $\{\ket{\mathbf{x}_2}_S,\ket{\mathbf{x}_3}_S,\ket{\mathbf{x}_4}_S\}$ rescues $\ket{W_3}_G$ (up to local bit flips) with two-step probability $3\min(|c_1^2 c_2^2 s_3^2 - s_1^2 s_2^2 c_3^2|,\, |c_1^2 s_2^2 c_3^2 - s_1^2 c_2^2 s_3^2|,\, |c_1^2 s_2^2 s_3^2 - s_1^2 c_2^2 c_3^2|)$.
+
+\subsection{2. Tripartite 1D Linear Cluster / Graph State ($\ket{C_3}$)}
+\textbf{State \& Basis:} For $E = \{(1,2),(2,3)\}$,
+\begin{equation}
+  \ket{C_3} = \frac{1}{\sqrt{8}}\big(\ket{000} + \ket{001} + \ket{010} - \ket{011} + \ket{100} + \ket{101} - \ket{110} + \ket{111}\big),
+\end{equation}
+with $\ket{C_{3,\mathbf{s}}}_{XYZ} = (Z_X^{s_1}\otimes Z_Y^{s_2}\otimes Z_Z^{s_3})\ket{C_3}$ and $U_C(\mathbf{s}) = Z_A^{s_1}\otimes Z_B^{s_2}\otimes Z_C^{s_3}\otimes I_8^{(XYZ)}$ ($\mathbf{s}\in\{0,1\}^3$).
+\begin{itemize}
+  \item \textbf{DtS ($64\times 64$):} $K_{\mathrm{DtS}}(\mathbf{s}) = U_C(\mathbf{s})\big(I_8^{(ABC)}\otimes \ketbra{C_{3,\mathbf{s}}}{C_{3,\mathbf{s}}}_{XYZ}\big)\big(\bigotimes_{r=1}^3 K_{\mathrm{arm}}(\theta_r,0)\otimes I_8^{(XYZ)}\big)$.
+  \item \textbf{StD ($64\times 64$):} $K_{\mathrm{StD}}(\mathbf{s},\mathbf{o}) = \big(\bigotimes_{r=1}^3 K_{\mathrm{arm}}(\theta_r,o_r)\otimes I_8^{(XYZ)}\big)U_C(\mathbf{s})\big(I_8^{(ABC)}\otimes \ketbra{C_{3,\mathbf{s}}}{C_{3,\mathbf{s}}}_{XYZ}\big)$.
+  \item \textbf{JSD ($64\times 64$):} With $\hat{F}_{\mathrm{PDL}}^{(XYZ)} = \bigotimes_{r=1}^3 K_{\mathrm{arm}}(\theta_r,0)$ and $\ket{v_{\mathbf{s}}}_{XYZ} = \hat{F}_{\mathrm{PDL}}^{(XYZ)}\ket{C_{3,\mathbf{s}}}/\sqrt{w_{\mathbf{s}}}$,
+  \begin{equation}
+    K_{\mathrm{JSD}}(\mathbf{s}) = U_C(\mathbf{s})\Big(I_8^{(ABC)} \otimes \sqrt{w_{\mathbf{s}}}\ketbra{v_{\mathbf{s}}}{v_{\mathbf{s}}}_{XYZ}\Big), \qquad
+    K_{\mathrm{fail}} = I_8^{(ABC)} \otimes \Big(I_8 - (\hat{F}_{\mathrm{PDL}}^{(XYZ)})^\dagger\hat{F}_{\mathrm{PDL}}^{(XYZ)}\Big)^{\!1/2}_{XYZ}.
+  \end{equation}
+\end{itemize}
+All three standard-basis strategies give $P_{\mathrm{succ}}^{\mathrm{std}}(C_3) = 8\sin^2\theta_1\sin^2\theta_2\sin^2\theta_3$ ($1/8$ at $\theta=\pi/6$) with $F_{C_3} = 1$. Under Hadamard-compressed JSD ($U_H = H_A \otimes I_B \otimes H_C$, mapping $\ket{C_3} = U_H\ket{\mathrm{GHZ}_3}$), the compressed Kraus operator $K_{\mathrm{JSD}}^{\mathrm{comp}}(m,n,p) = (H_A\otimes I_B\otimes H_C) K_{\mathrm{JSD}}^{\mathrm{GHZ}_3}(m,n,p)$ boosts $P_{\mathrm{succ}}(C_3)$ to $5/16 = 0.3125$ at $\theta=\pi/6$ ($2.50\times$ higher) with zero OGS filtering.
+
+\subsection{3. Tripartite W State ($\ket{W_3} = \ket{D_3^{(1)}}$)}
+\textbf{State \& Basis:} $\ket{W_3} = \frac{1}{\sqrt{3}}(\ket{001}+\ket{010}+\ket{100})$, with 8-state orthonormal W-basis ($\omega = e^{2\pi i/3}$, $k\in\{0,1,2\}$):
+\begin{equation}
+  \ket{W_k}_{XYZ} = \frac{1}{\sqrt{3}}\big(\ket{001}+\omega^k\ket{010}+\omega^{2k}\ket{100}\big), \qquad
+  \ket{\bar{W}_k}_{XYZ} = X^{\otimes 3}\ket{W_k}_{XYZ},
+\end{equation}
+completed by $\ket{000}, \ket{111}$ (fail). Corrections are $U_W(k) = \diag(1,\omega^{2k})_A\otimes\diag(1,\omega^{k})_B\otimes I_2^{(C)}\otimes I_8^{(XYZ)}$ and $\bar{U}_W(k) = U_W(k)X_{ABC}^{\otimes 3}$.
+\begin{itemize}
+  \item \textbf{DtS ($64\times 64$):} $K_{\mathrm{DtS}}(k) = U_W(k)\big(I_8^{(ABC)}\otimes \ketbra{W_k}{W_k}_{XYZ}\big)\big(\bigotimes_{r=1}^3 K_{\mathrm{arm}}(\theta_r,0)\otimes I_8^{(XYZ)}\big)$ (and $\bar{W}_k$), giving $P_{\mathrm{DtS}}^{\mathrm{sync}}(W_3) = 6\sin^2\theta_1\sin^2\theta_2\sin^2\theta_3$ ($3/32$ at $\theta=\pi/6$).
+  \item \textbf{StD ($64\times 64$):} $K_{\mathrm{StD}}(k,o) = K_{\mathrm{sub},ABC}^{(1,o)} U_W(k)\big(I_8^{(ABC)}\otimes \ketbra{W_k}{W_k}_{XYZ}\big)$ (and $\bar{W}_k$ with $\mathcal{H}_2$), where $K_{\mathrm{sub},ABC}^{(1,0)} = \diag\!\big(\frac{\min_1}{\alpha_{001}},\frac{\min_1}{\alpha_{010}},\frac{\min_1}{\alpha_{100}}\big)$ on $\mathcal{H}_1$ (identity for symmetric $\theta$).
+  \item \textbf{JSD ($64\times 64$):} With $\ket{v_k}_{XYZ} \propto \sum_{|\mathbf{x}|=1} \omega^{k\,\mathrm{pos}(\mathbf{x})}\alpha_{\mathbf{x}}^{-1}\ket{\mathbf{x}}$ and $\ket{\bar{v}_k}_{XYZ} = X^{\otimes 3}\ket{v_k}$ (with $\alpha_{\mathbf{x}}^{-1}$ for $|\mathbf{x}|=2$),
+  \begin{equation}
+    K_{\mathrm{JSD}}(k) = U_W(k)\Big(I_8^{(ABC)} \otimes \sqrt{w_1}\ketbra{v_k}{v_k}_{XYZ}\Big), \qquad
+    \bar{K}_{\mathrm{JSD}}(k) = \bar{U}_W(k)\Big(I_8^{(ABC)} \otimes \sqrt{w_2}\ketbra{\bar{v}_k}{\bar{v}_k}_{XYZ}\Big),
+  \end{equation}
+  giving $P_{\mathrm{JSD}}(W_3) = P_{\mathrm{StD}}(W_3) = 3\min_{|\mathbf{x}|=1}\alpha_{\mathbf{x}}^2 + 3\min_{|\mathbf{x}|=2}\alpha_{\mathbf{x}}^2 \xrightarrow{\text{sym }\theta} 3\cos^2\theta\sin^2\theta$ ($9/16$ at $\theta=\pi/6$, $6\times$ DtS).
+\end{itemize}
+
+\subsection{4. Tripartite 2-Excitation Dicke State ($\ket{D_3^{(2)}}$)}
+\textbf{State \& Basis:} $\ket{D_3^{(2)}} = \frac{1}{\sqrt{3}}(\ket{011}+\ket{101}+\ket{110}) = X^{\otimes 3}\ket{W_3}$, with Fourier-orthogonal basis $\ket{D_{3,j}^2}_{XYZ} = \frac{1}{\sqrt{3}}(\ket{011}+\omega^j\ket{101}+\omega^{2j}\ket{110})$ ($j\in\{0,1,2\}$) and complement $\ket{\bar{D}_{3,j}^2} = \ket{W_j}$.
+\begin{itemize}
+  \item \textbf{DtS ($64\times 64$):} $K_{\mathrm{DtS}}(2,j) = U_D(j)\big(I_8^{(ABC)}\otimes \ketbra{D_{3,j}^2}{D_{3,j}^2}_{XYZ}\big)\big(\bigotimes_{r=1}^3 K_{\mathrm{arm}}(\theta_r,0)\otimes I_8^{(XYZ)}\big)$, where $U_D(j) = I_2^{(A)}\otimes\diag(1,\omega^{-j})_B\otimes\diag(1,\omega^{-2j})_C\otimes I_8^{(XYZ)}$ (plus $\mathcal{H}_1$ via $X^{\otimes 3}$), giving $P_{\mathrm{DtS}}^{\mathrm{sync}}(D_3^2) = 6\prod_{r=1}^3 \sin^2\theta_r$.
+  \item \textbf{StD ($64\times 64$):} $K_{\mathrm{StD}}(2,j,o) = K_{\mathrm{sub},ABC}^{(2,o)} U_D(j)\big(I_8^{(ABC)}\otimes \ketbra{D_{3,j}^2}{D_{3,j}^2}_{XYZ}\big)$ with diagonal amplitude equalizer $K_{\mathrm{sub},ABC}^{(2,0)}$ on $\mathcal{H}_2$ (identity for symmetric $\theta$).
+  \item \textbf{JSD ($64\times 64$):} With $\ket{v_{2,j}}_{XYZ} = \frac{1}{\nu_2}(\alpha_{011}^{-1}\ket{011}+\omega^j\alpha_{101}^{-1}\ket{101}+\omega^{2j}\alpha_{110}^{-1}\ket{110})$,
+  \begin{equation}
+    K_{\mathrm{JSD}}(2,j) = U_D(j)\Big(I_8^{(ABC)} \otimes \sqrt{w_2}\ketbra{v_{2,j}}{v_{2,j}}_{XYZ}\Big),
+  \end{equation}
+  yielding $P_{\mathrm{JSD}}(D_3^2) = P_{\mathrm{StD}}(D_3^2) = 3\min_{|\mathbf{x}|=2}\alpha_{\mathbf{x}}^2$ in $\mathcal{H}_2$ (and $3\cos^2\theta\sin^2\theta$ when combined with $\mathcal{H}_1$, $9/16$ at $\theta=\pi/6$).
+\end{itemize}
+
+\section{Mixed Werner-State Formulations Across All Four Targets (General $N$ and $N=3$)}
+
+For noisy Werner links $\rho_r = p_r \ketbra{\Phi^+}{\Phi^+} + \frac{1-p_r}{4}I_4$ with $p_r = (4F_r - 1)/3$, single-copy central-node POVMs cannot increase fidelity; multi-copy recurrence is required.
+
+\subsection{General-$N$ and $N=3$ Werner GHZ States ($\ket{\mathrm{GHZ}_N}, \ket{\mathrm{GHZ}_3}$)}
+Because $\ketbra{\mathrm{GHZ}_N}{\mathrm{GHZ}_N} = \frac{1}{2^N}\sum_{g\in\mathcal{S}_{\mathrm{GHZ}}} g$ has $2^{N-1}$ even-weight $Z$-type stabilizers and $2^{N-1}$ $X$-type stabilizers of full weight $N$, swapping $N$ symmetric Werner links ($\langle Z_G Z_S\rangle = \langle X_G X_S\rangle = -\langle Y_G Y_S\rangle = p$) yields the exact general-$N$ raw GHZ fidelity:
+\begin{equation}
+  F_{\mathrm{raw}}^{\mathrm{GHZ}_N}(p) = \frac{1}{2^N}\left[\sum_{m=0}^{\lfloor N/2\rfloor}\binom{N}{2m}p^{2m} + 2^{N-1}p^N\right] = \frac{(1+p)^N + (1-p)^N}{2^{N+1}} + \frac{p^N}{2},
+\end{equation}
+which reduces to $\frac{1+3p^2}{4}$ ($N=2$) and $\frac{1 + p_1 p_2 + p_1 p_3 + p_2 p_3 + 4 p_1 p_2 p_3}{8} \xrightarrow{\text{sym }p} \frac{1 + 3p^2 + 4p^3}{8}$ ($N=3$). Comparing 6-pair (2 copies/arm) $N=3$ protocols at $F_r = 0.85$ ($p=0.80$, $F_{\mathrm{raw}}^{\mathrm{GHZ}_3} = 0.6210$) with linear-optics GHZ-analyzer success $p_{\mathrm{GHZ}} = 1/4$:
+\begin{enumerate}
+  \item \textbf{DtS:} Run 2-copy DEJMPS per arm ($p_{\mathrm{DEJMPS}} = 0.82$, $F'=0.8841$), then 1 GHZ swap: $F_{\mathrm{DtS}} = \mathbf{0.7197}$, $P_{\mathrm{DtS}} = (0.82)^3 p_{\mathrm{GHZ}} = 0.5514\, p_{\mathrm{GHZ}}$ ($0.1378$ at $p_{\mathrm{GHZ}}=1/4$).
+  \item \textbf{StD-$P_1$:} Perform 2 GHZ swaps ($p_{\mathrm{GHZ}}^2$), then 2-copy $P_1$ parity check at $(A,B,C)$: $F_{\mathrm{StD}} = 0.7134$, $P_{\mathrm{StD}} = 0.5572\, p_{\mathrm{GHZ}}^2$ ($0.0348$ at $p_{\mathrm{GHZ}}=1/4$).
+  \item \textbf{2-Copy JSD:} Apply local $\mathrm{CNOT}_{1\to 2}$ on $(A,B,C)$ and $(X,Y,Z)$, 1 GHZ swap on $(X_1,Y_1,Z_1)$, and $Z$-parity checks on $(X_2,Y_2,Z_2)$: $F_{\mathrm{JSD}} = F_{\mathrm{StD}} = 0.7134$ and $P_{\mathrm{JSD}} = 0.5572\, p_{\mathrm{GHZ}} = \mathbf{0.1393}$ ($4\times$ StD-$P_1$).
+\end{enumerate}
+
+\subsection{General-$N$ and $N=3$ Werner Graph and Cluster States ($\ket{G_N}, \ket{C_N}, \ket{C_3}$)}
+For any $N$-qubit graph state $\ket{G_N} = \frac{1}{2^N}\sum_{g\in\mathcal{S}_G} g$, each stabilizer $g\in\mathcal{S}_G$ of support weight $w(g)$ contributes $\prod_{r\in\mathrm{supp}(g)} p_r$ after swapping $N$ Werner links onto $\{\ket{G_{\mathbf{s}}}\}_S$:
+\begin{equation}
+  F_{\mathrm{raw}}^{G_N} = \frac{1}{2^N}\sum_{g\in\mathcal{S}_G} \prod_{r\in\mathrm{supp}(g)} p_r \xrightarrow{\text{sym }p} \frac{1}{2^N}\sum_{g\in\mathcal{S}_G} p^{w(g)}.
+\end{equation}
+For the 1D linear cluster $\ket{C_N}$:
+\begin{itemize}
+  \item \textbf{$N=3$ ($\ket{C_3}$):} Because $\ket{C_3} = (H_A\otimes I_B\otimes H_C)\ket{\mathrm{GHZ}_3}$ and isotropic Werner noise is locally unitarily invariant, $F_{\mathrm{raw}}^{C_3}(p) = \frac{1+3p^2+4p^3}{8}$ ($0.6210$ at $F_r=0.85$). Applying 1-round DEJMPS per arm first (\textbf{DtS}) gives an anisotropic Bell-diagonal intermediate state and boosts the swapped cluster fidelity to $F_{\mathrm{DtS}}^{C_3} = 0.6924$.
+  \item \textbf{$N=4$ ($\ket{C_4}$):} The $16$ stabilizers of $\ket{C_4}$ have weight enumerator $\{0^1, 2^2, 3^8, 4^5\}$, giving $F_{\mathrm{raw}}^{C_4}(p) = \frac{1 + 2p^2 + 8p^3 + 5p^4}{16}$ ($0.5265$ at $F_r=0.85, p=0.80$).
+  \item \textbf{StD vs.\ JSD vs.\ DtS:} In \textbf{StD}, two copies of $\rho_{G_N}^{\mathrm{raw}}$ are purified at the OGSs via Dür--Aschauer--Briegel 2-colorable CSS recurrence ($P_1, P_2$), paying two $N$-qubit graph-swap penalties; \textbf{2-Copy JSD} commutes the satellite-side CNOTs and $Z$-parity checks to use only 1 graph swap, while \textbf{DtS} runs 2-qubit DEJMPS per arm first for higher fidelity.
+\end{itemize}
+
+\subsection{General-$N$ and $N=3$ Werner $W$ and Dicke States ($\ket{W_N}, \ket{D_N^{(k)}}, \ket{W_3}, \ket{D_3^{(2)}}$)}
+Unlike $\ket{\mathrm{GHZ}_N}$ and $\ket{G_N}$, Dicke states $\ket{D_N^{(k)}}$ (including $\ket{W_N} = \ket{D_N^{(1)}}$) are \emph{not} stabilizer states:
+\begin{itemize}
+  \item \textbf{DtS (Standard 2-Qubit DEJMPS per Arm):} Each arm is purified first via standard 2-qubit DEJMPS ($\rho_r \mapsto \rho_r'$) before the satellite projects $(S_1,\dots,S_N)$ onto the Fourier Dicke/W basis (accepting $\frac{2N}{2^N}$ for $W_N$ across $\mathcal{H}_1\oplus\mathcal{H}_{N-1}$, or $\frac{d_k}{2^N}$ for $\mathcal{H}_k$). Thus \textbf{DtS requires zero non-Clifford multipartite distillation gates} at the OGSs.
+  \item \textbf{StD (Non-Clifford Multipartite Recurrence):} Swapping first leaves $(G_1,\dots,G_N)$ in a noisy Dicke-diagonal mixture; direct StD purification cannot use Clifford/DEJMPS gates and instead requires excitation-preserving non-Clifford protocols (e.g., Miyake--Briegel $W$-state recurrence or CSWAP symmetrization).
+  \item \textbf{Explicit $N=3$ Benchmark ($F_r = 0.85$):} Post-selected on the $6$ successful W-basis outcomes ($p_{\mathrm{pass}} = 3/4$), exact $64\times 64$ density-matrix evaluation gives $F_{\mathrm{raw}}^{W_3} = F_{\mathrm{raw}}^{D_3^2} = 0.6330$, whereas 1-round DEJMPS \textbf{DtS} lifts the fidelity to $F_{\mathrm{DtS}}^{W_3} = F_{\mathrm{DtS}}^{D_3^2} = \mathbf{0.7225}$ (with per-arm DEJMPS probability $0.82^3 = 0.5514$ and basis acceptance $3/4$).
+\end{itemize}
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Mixed Werner-state 3-link ($N=3$, $F_1 = F_2 = F_3 = 0.85$) verification across all four target states.}
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    Target State ($N=3$) & Protocol & $F_{\mathrm{out}}$ & $P_{\mathrm{succ}}$ (Ideal Swap) & Notes \\
+    \midrule
+    $\ket{\mathrm{GHZ}_3}$ & Raw Swap (3 pairs)   & $0.6210$ & $1.0000$ & $p_{\mathrm{GHZ}}=1/4$ lin.-opt. ($0.2500$) \\
+    $\ket{\mathrm{GHZ}_3}$ & 1. DtS (6 pairs)     & $\mathbf{0.7197}$ & $0.5514$ & $0.1378$ lin.-opt. (1 swap) \\
+    $\ket{\mathrm{GHZ}_3}$ & 2. StD-$P_1$ (6 pairs)& $0.7134$ & $\mathbf{0.5572}$ & $0.0348$ lin.-opt. (2 swaps) \\
+    $\ket{\mathrm{GHZ}_3}$ & 3. 2-Copy JSD (6 pairs)& $0.7134$ & $\mathbf{0.5572}$ & $\mathbf{0.1393}$ lin.-opt. (1 swap) \\
+    \midrule
+    $\ket{C_3}$ (Cluster)  & Raw Swap (3 pairs)   & $0.6210$ & $1.0000$ & LU-equiv.\ to $\ket{\mathrm{GHZ}_3}$ \\
+    $\ket{C_3}$ (Cluster)  & 1. DtS (6 pairs)     & $\mathbf{0.6924}$ & $0.5514$ & Anisotropic DEJMPS output \\
+    \midrule
+    $\ket{W_3}, \ket{D_3^{(2)}}$ & Raw Swap (3 pairs) & $0.6330$ & $0.7500$ & $6/8$ W-basis acceptance \\
+    $\ket{W_3}, \ket{D_3^{(2)}}$ & 1. DtS (6 pairs)   & $\mathbf{0.7225}$ & $0.4135$ & $0.82^3 \times 0.75$; 0 non-Clifford gates \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}

@@ -1,0 +1,392 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+% Running header and footer matching Single_satellite_QR.pdf
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\textit{Gupta, S. et al.}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \fancyhead[R]{\small\textit{Gupta, S. et al.}}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+}
+
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\braket}[2]{\left\langle#1\middle|#2\right\rangle}
+\newcommand{\Tr}{\operatorname{Tr}}
+
+\begin{document}
+\thispagestyle{firstpage}
+
+% Title & Author Block (strictly left-aligned)
+\begin{flushleft}
+{\LARGE\bfseries Joint Entanglement Swapping and Distillation in Single-Satellite-to-$N$-Ground-Station Quantum Networks\par}
+\vspace{0.8em}
+
+{\large Shashank Gupta$^{1,*}$, Cameron Paterson$^{2}$, Mustafa G\"undo\u{g}an$^{3}$, and Daniel K. L. Oi$^{2}$\par}
+\vspace{0.5em}
+
+{\small
+$^{1}$Interdisciplinary Area of Quantum Computing and Department of Physics, Indian Institute of Technology Indore, Indore 453552, India\\
+$^{2}$SUPA Department of Physics, University of Strathclyde, Glasgow, G4 0NG, United Kingdom\\
+$^{3}$Institut f\"ur Physik, Humboldt-Universit\"at zu Berlin, Newtonstra\ss{}e 15, 12489 Berlin, Germany\\
+$^{*}$Author to whom any correspondence should be addressed.\\[0.4em]
+E-mail: \texttt{shashankg@iiti.ac.in}, \texttt{guendomu@physik.hu-berlin.de}, \texttt{daniel.oi@strath.ac.uk}\\[0.4em]
+\textbf{Keywords:} satellite quantum repeater, multipartite entanglement swapping, entanglement distillation, quantum memory
+}
+\end{flushleft}
+
+\vspace{1.0em}
+\noindent\textbf{Abstract}\\
+\noindent Satellite-based quantum repeaters equipped with onboard quantum memories offer a promising route to distributing multipartite entanglement across $N$ optical ground stations ($\mathrm{OGS}_1,\ldots,\mathrm{OGS}_N$) over continental scales. In realistic missions, distributed bipartite links $(G_i S_i)$ suffer from amplitude skewness, channel loss, and depolarizing noise, while satellite memory qubits experience waiting-time dephasing during sequential distribution. Here, we systematically compare three operational strategies for establishing high-fidelity $N$-party entangled states across $(G_1,\ldots,G_N)$: (i) \emph{Distill-then-Swap} (DtS), (ii) \emph{Swap-then-Distill} (StD), and (iii) \emph{Joint Swap-and-Distill} (JSD), in which Procrustean filtering and multipartite projection are combined into a single generalized positive operator-valued measure (POVM) at the satellite. We derive explicit Kraus operators and closed-form success probabilities from the $N=3$ tripartite baseline to arbitrary $N \ge 3$ across Greenberger--Horne--Zeilinger ($\ket{\mathrm{GHZ}_N}$) and $W$/Dicke ($\ket{W_N}, \ket{D_N^{(k)}}$) target states. For pure skewed links, JSD matches optimal StD in success probability while requiring zero filtering hardware at the ground stations, outperforming synchronous DtS by $5.00\times$ at $N=4$ and $100.20\times$ at $N=10$ for $\ket{\mathrm{GHZ}_N}$ ($\theta=30^\circ$), while $W_N$ and Dicke projections surpass $\ket{\mathrm{GHZ}_N}$ by up to $2.18\times$ at $N=4$. Under sequential satellite memory $Z$-dephasing, we prove that single-round $P_{\mathrm{succ}}(\gamma) = P_{\mathrm{succ}}(0)$ is strictly invariant across all targets and strategies, and derive closed-form output fidelities revealing $\ket{W_4}$ ($F=0.8103$ at $\gamma=0.10$) as the most resilient $N=4$ target. Under depolarizing Werner noise, we map a five-regime $(F_1, F_{2,3})$ operational chart where bottleneck-only and full DtS maximize output fidelity while 2-copy JSD retains a $p_{\mathrm{swap}}^{-1}\times$ linear-optics rate advantage when $F_{\mathrm{JSD}} \ge F_{\mathrm{target}}$.
+
+\section{Introduction}
+Distributing high-fidelity multipartite entanglement across distant optical ground stations (OGSs) is a foundational requirement for distributed quantum sensing, conference key agreement (CKA), and networked quantum computation~\cite{Joshi2020,Pompili2021,Islam2024,Paterson2026}. While optical fibres suffer from exponential attenuation with distance~\cite{Sangouard2011,Azuma2023}, low-Earth-orbit (LEO) satellites~\cite{Yin2017,Sidhu2021,Sidhu2022,Lu2022} equipped with onboard quantum memories---the single-satellite quantum repeater (SSQR) architecture~\cite{Gundogan2024,Paterson2026}---can sequentially establish bipartite links with $N$ ground stations ($\mathrm{OGS}_1,\ldots,\mathrm{OGS}_N$) and project its stored memory qubits ($S_1,\ldots,S_N$) to entangle the ground stations ($G_1,\ldots,G_N$)~\cite{Bose1998,Briegel1998,Pan1998}.
+
+In practical satellite-to-ground deployments, however, the distributed bipartite links are rarely ideal maximally entangled Bell pairs $\ket{\Phi^+}$. Imperfections arise from non-maximally entangled sources or asymmetric channel attenuation (yielding pure skewed states $\cos\theta_i\ket{00}+\sin\theta_i\ket{11}$~\cite{Guerra2026}), depolarizing background noise, and waiting-time dephasing in the satellite quantum memory~\cite{Bhaskar2020,Gundogan2024,Paterson2026}. Recovering maximal entanglement requires combining entanglement swapping with entanglement distillation~\cite{Bennett1996,Bennett1996PRL,Deutsch1996,Dur2003,Kalb2017,Nery2020,Hu2021,Ecker2021,Gupta2021,Victora2023}. A central open question for mission design is \emph{where and in what order} distillation and swapping should be performed.
+
+In this work, we address this question for a single-satellite-to-$N$-OGS star network (Fig.~\ref{fig:arch}). We compare three strategies: \emph{Distill-then-Swap} (DtS), \emph{Swap-then-Distill} (StD), and \emph{Joint Swap-and-Distill} (JSD), where the satellite executes both swapping and distillation within a single generalized POVM. Starting from explicit analytical derivations for the $N=3$ tripartite baseline, we derive generalized $N$-OGS ($N \ge 3$) expressions for $\ket{\mathrm{GHZ}_N}$ and $W$/Dicke states (noting that 1D linear cluster and 2-colorable graph states follow an analogous stabilizer structure to $\ket{\mathrm{GHZ}_N}$ and are therefore omitted), incorporate sequential satellite memory dephasing, and evaluate depolarizing Werner channels.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig1_network_architecture.png}
+  \caption{Single-satellite-to-$N$-ground-station quantum network architecture. A single LEO satellite revolving along its orbital plane passes sequentially over $N$ ground stations ($\mathrm{GS}_1,\ldots,\mathrm{GS}_N$) on the ground plane, each separated by distance $d \ge 200\,\mathrm{km}$. During each line-of-sight pass (illustrated at sequential times $t_1, t_2, t_3\text{ (active)}, t_4, t_5$), the satellite establishes a bipartite entanglement link with the corresponding ground station and stores the satellite-side partner qubit $S_i$ in an onboard quantum memory while the ground station retains $G_i$. Once all $N$ links are populated, joint operations at the satellite (DtS, StD, or JSD) project $(G_1,\ldots,G_N)$ into a shared $N$-party entangled resource ($\ket{\mathrm{GHZ}_N}$, $\ket{W_N}$, or $\ket{D_N^{(k)}}$).}
+  \label{fig:arch}
+\end{figure}
+
+\section{Preliminaries and Methods}
+
+\subsection{System Model, Line-of-Sight Pass Budget, and $2N$-Qubit Initial State}
+We consider a star-topology quantum repeater comprising one LEO satellite hub (altitude $h \sim 500\,\mathrm{km}$) and $N$ optical ground stations $\mathrm{OGS}_1,\ldots,\mathrm{OGS}_N$ separated by continental-scale ground distances $d_{ij} > 200\,\mathrm{km}$, beyond the practical reach of unrepeatered terrestrial optical fibre. During each satellite overpass, $\mathrm{OGS}_i$ maintains a line-of-sight (LoS) optical link of contact duration $t_i$ (typically tens to hundreds of seconds above minimum elevation $\theta_{\min} = 10^\circ$) and exchanges $n_i$ entangled photons with the satellite at effective heralding rate $R_i = n_i / t_i \propto \eta_i(t)$, buffering the satellite-side partner qubits $(S_1,\ldots,S_N)$ in onboard quantum memories.
+
+The full $2N$-qubit system across $(G_1,\ldots,G_N, S_1,\ldots,S_N) \in (\mathbb{C}^2)^{\otimes 2N} \cong \mathbb{C}^{4^N}$ starts in the tensor product of $N$ elementary bipartite links, analyzed under two canonical noise models:
+\begin{enumerate}
+  \item \emph{Pure non-maximally entangled links:} Each arm $i\in\{1,\ldots,N\}$ shares
+  \begin{equation}
+    \ket{\psi_i}_{G_i S_i} = \cos\theta_i\ket{00}_{G_i S_i} + \sin\theta_i\ket{11}_{G_i S_i}, \qquad 0 < \theta_i \le \frac{\pi}{4},
+    \label{eq:pure_link}
+  \end{equation}
+  with $c_i \equiv \cos\theta_i$ and $s_i \equiv \sin\theta_i$. Reordering $\bigotimes_{i=1}^N \ket{\psi_i}_{G_i S_i}$ into ground-station and satellite registers gives
+  \begin{equation}
+    \ket{\Psi_{\mathrm{init}}}_{G,S} = \sum_{\mathbf{x}\in\{0,1\}^N} \alpha_{\mathbf{x}} \ket{\mathbf{x}}_G \otimes \ket{\mathbf{x}}_S, \qquad
+    \alpha_{\mathbf{x}} = \prod_{i=1}^N c_i^{1-x_i} s_i^{x_i}.
+    \label{eq:2N_pure_init}
+  \end{equation}
+  \item \emph{Depolarizing (Werner) links:} Each arm $i$ suffers isotropic channel depolarization with Bell fidelity $F_i \in (0.5,1]$,
+  \begin{equation}
+    \hat{\rho}_i = p_i \ket{\Phi^+}\bra{\Phi^+} + \frac{1-p_i}{4}\hat{I}_4, \qquad p_i = \frac{4F_i - 1}{3},
+    \label{eq:werner_link}
+  \end{equation}
+  yielding the $4^N \times 4^N$ initial density matrix $\hat{\rho}_{\mathrm{init}}^{(2N)} = \bigotimes_{i=1}^N \hat{\rho}_i^{(G_i S_i)}$.
+\end{enumerate}
+
+\subsection{Target Multipartite Resource States}
+Once $(S_1,\ldots,S_N)$ are stored, the network targets one of three genuine multipartite entangled (GME) families across $(G_1,\ldots,G_N)$:
+\begin{itemize}
+  \item \emph{$N$-qubit GHZ state:} $\ket{\mathrm{GHZ}_N} = \frac{1}{\sqrt{2}}(\ket{0}^{\otimes N} + \ket{1}^{\otimes N})$, central to conference key agreement (CKA) and parity-based quantum sensing.
+  \item \emph{$W_N$ and symmetric Dicke states:} $\ket{D_N^{(k)}} = \binom{N}{k}^{-1/2}\sum_{|\mathbf{x}|=k}\ket{\mathbf{x}}$ for fixed Hamming weight $k\in\{1,\ldots,N-1\}$ (with $\ket{W_N} = \ket{D_N^{(1)}}$), which are non-stabilizer states robust against single-qubit loss~\cite{MiguelRamiro2023,Bugalho2023,Harraz2024}.
+\end{itemize}
+
+\subsection{$2N$-Qubit Kraus Formalism for DtS, StD, and JSD}
+Let $\{\ket{B_{\mathbf{k}}}_S\}_{\mathbf{k}}$ denote an orthonormal $N$-qubit measurement basis on the satellite register $(S_1,\ldots,S_N)$, $\hat{K}_{\mathrm{sw}}(\mathbf{k}) = \hat{I}_{2^N}^{(G)} \otimes \ket{B_{\mathbf{k}}}\bra{B_{\mathbf{k}}}_S$ the corresponding swapping projector (implemented via linear-optics interferometry~\cite{Lutkenhaus1999,Grice2011}), and $\hat{U}_{\mathrm{corr}}(\mathbf{k}) = \bigotimes_{i=1}^N \hat{U}_{\mathrm{corr},i}(\mathbf{k})$ the local Pauli/Clifford frame correction at the ground stations.
+
+\subsubsection{Strategy 1: Distill-then-Swap (DtS)}
+Each arm $i$ first distills $\ket{\Phi^+}_{G_i S_i}$ independently---via single-copy Procrustean filtering $\hat{K}_0^{(i)} = \mathrm{diag}(\tan\theta_i,1)$ (success probability $2\sin^2\theta_i$; equivalently placed on $G_i$ or $S_i$) for pure links, or two-copy DEJMPS recurrence~\cite{Deutsch1996} for Werner links---before the satellite applies $\hat{K}_{\mathrm{sw}}(\mathbf{k})$. The successful $2N$-qubit Kraus operator is
+\begin{equation}
+  \hat{K}_{\mathrm{DtS}}(\mathbf{k}) = \hat{U}_{\mathrm{corr}}(\mathbf{k})\,\hat{K}_{\mathrm{sw}}(\mathbf{k})\,\Big(\bigotimes_{i=1}^N \hat{K}_0^{(i)} \otimes \hat{I}_{2^N}^{(S)}\Big).
+\end{equation}
+Without cross-round memory buffering (synchronous mode), all $N$ arms must succeed simultaneously, giving
+\begin{equation}
+  p_{\mathrm{DtS}}^{\mathrm{sync}}(\boldsymbol{\theta}) = \prod_{i=1}^N \left(2\sin^2\theta_i\right).
+  \label{eq:dts_sync}
+\end{equation}
+
+\subsubsection{Strategy 2: Swap-then-Distill (StD)}
+The satellite first projects $(S_1,\ldots,S_N)$ onto $\{\ket{B_{\mathbf{k}}}_S\}$ and broadcasts $\mathbf{k}$. Ground stations apply $\hat{U}_{\mathrm{corr}}(\mathbf{k})$ and then execute adaptive local Procrustean filtering $\hat{K}_{\mathrm{filt},G}^{(\mathbf{k},\mathbf{o})}$ (for pure links) or multipartite stabilizer/excitation-preserving recurrence~\cite{Dur2003,Miyake2005} (for mixed links), yielding
+\begin{equation}
+  \hat{K}_{\mathrm{StD}}(\mathbf{k},\mathbf{o}) = \hat{K}_{\mathrm{filt},G}^{(\mathbf{k},\mathbf{o})}\,\hat{U}_{\mathrm{corr}}(\mathbf{k})\,\hat{K}_{\mathrm{sw}}(\mathbf{k}).
+\end{equation}
+
+\subsubsection{Strategy 3: Joint Swap-and-Distill (JSD)}
+For pure links, the satellite absorbs all Procrustean amplitude equalization into a single generalized POVM $\{\hat{E}_{\mathbf{k}}, \hat{E}_{\mathrm{fail}}\}$ acting exclusively on $(S_1,\ldots,S_N)$, with Kraus operators
+\begin{equation}
+  \hat{K}_{\mathrm{JSD}}(\mathbf{k}) = \hat{U}_{\mathrm{corr}}(\mathbf{k})\Big(\hat{I}_{2^N}^{(G)} \otimes \sqrt{w_{\mathbf{k}}}\ket{v_{\mathbf{k}}}\bra{v_{\mathbf{k}}}_S\Big), \qquad
+  \hat{K}_{\mathrm{fail}}^{\mathrm{JSD}} = \hat{I}_{2^N}^{(G)} \otimes \Big(\hat{I}_{2^N} - \sum_{\mathbf{k}} w_{\mathbf{k}}\ket{v_{\mathbf{k}}}\bra{v_{\mathbf{k}}}\Big)_S^{\!1/2},
+  \label{eq:jsd_kraus_N}
+\end{equation}
+where $\ket{v_{\mathbf{k}}}_S$ are skewed measurement vectors and $w_{\mathbf{k}}$ saturates $\sum_{\mathbf{k}} w_{\mathbf{k}}\ket{v_{\mathbf{k}}}\bra{v_{\mathbf{k}}} \le \hat{I}_{2^N}$. Ground stations perform \emph{zero} non-unitary filtering operations---only local Pauli/Clifford corrections---making JSD compatible with semi-device-independent (1SDI/2SDI) and untrusted-OGS protocols~\cite{Cavalcanti2015,Gupta2021}. For multi-copy Werner links, JSD replaces $M-1$ multipartite swaps with satellite-side local $\mathrm{CNOT}$s and $Z$-parity checks.
+
+\subsection{Satellite Quantum Memory Noise Model}
+Following Ref.~\cite{Paterson2026}, a memory qubit stored for waiting time $t$ undergoes $Z$-dephasing:
+\begin{equation}
+  \hat{\varrho} \mapsto (1 - \lambda(t))\hat{\varrho} + \lambda(t)\hat{Z}\hat{\varrho}\hat{Z}, \qquad \lambda(t) = \frac{1 - \exp(-t/\tau_{\mathrm{mem}})}{2},
+  \label{eq:mem_deph}
+\end{equation}
+where $\tau_{\mathrm{mem}}$ is the $1/e$ coherence time. When the satellite sequentially establishes links to $\mathrm{OGS}_1,\ldots,\mathrm{OGS}_N$ across their LoS windows $t_i$ with inter-station hop time $\Delta t$, qubit $S_i$ accumulates waiting time $t_i^{\mathrm{wait}} = (N-i)\Delta t$, corresponding to dimensionless per-hop dephasing $\gamma = \Delta t / \tau_{\mathrm{mem}}$.
+
+\subsection{Finite-Round Fallback Fidelity and GME Negativity}
+Given $M \ge 2$ rounds (or copies) of the $N$-OGS network, if at least one of the first $M-1$ rounds succeeds (probability $1 - (1 - p_{\mathrm{single}})^{M-1}$), the ground stations obtain the exact target state ($F=1$). If all $M-1$ rounds fail, they fall back on the $M$-th round via un-filtered swapping (average fidelity $F_{\mathrm{fb}}$), yielding~\cite{Gupta2021}
+\begin{equation}
+  F(M) = 1 - \left(1 - p_{\mathrm{single}}\right)^{M-1}\left(1 - F_{\mathrm{fb}}\right), \qquad M_{\min}(\epsilon) = 1 + \left\lceil \frac{\ln\!\left(\epsilon/(1-F_{\mathrm{fb}})\right)}{\ln(1 - p_{\mathrm{single}})} \right\rceil,
+  \label{eq:finite_M}
+\end{equation}
+where $M_{\min}(\epsilon)$ is the minimum number of rounds to achieve infidelity $1 - F(M) \le \epsilon$. For general mixed states $\hat{\rho}_{\mathrm{GS}}$ under combined skew, depolarizing noise, and memory dephasing, we quantify genuine multipartite entanglement via the minimum bipartition negativity $\mathcal{N}_{\mathrm{GME}}(\hat{\rho}_{\mathrm{GS}}) = \min_{A\subsetneq\{1,\ldots,N\}} \frac{1}{2}\big(\|\hat{\rho}_{\mathrm{GS}}^{T_A}\|_1 - 1\big)$, where $T_A$ denotes partial transposition over subset $A$.
+
+\section{Results and Discussion}
+
+\subsection{Explicit $N=3$ Tripartite Baseline ($\ket{\mathrm{GHZ}_3}$)}
+For $N=3$ ground stations ($\mathrm{OGS}_1,\mathrm{OGS}_2,\mathrm{OGS}_3$) with $\theta_1,\theta_2,\theta_3 \in (0,\pi/4]$, projecting $(S_1,S_2,S_3)$ onto the eight orthonormal GHZ states $\ket{\mathrm{GHZ}_{m,\mathbf{n}}} = \frac{1}{\sqrt{2}}(\ket{0,\mathbf{n}} + (-1)^m\ket{1,\bar{\mathbf{n}}})$ ($m\in\{0,1\}$, $\mathbf{n}=(n_2,n_3)\in\{0,1\}^2$) partitions $\mathbb{C}^8$ into four 2D sectors with computational-basis amplitudes $a_0(\mathbf{n}) = \alpha_{0\mathbf{n}}$ and $a_1(\mathbf{n}) = \alpha_{1\bar{\mathbf{n}}}$. Evaluating the three strategies gives exact closed-form expressions (verified step-by-step in Appendix~C):
+\begin{align}
+  p_{\mathrm{DtS}}^{\mathrm{sync}}(N=3) &= 8\sin^2\theta_1 \sin^2\theta_2 \sin^2\theta_3, \label{eq:N3_dts}\\
+  p_{\mathrm{StD}}(N=3) = p_{\mathrm{JSD}}(N=3) &= 2\sum_{\mathbf{n}\in\{0,1\}^2} \min\!\big(a_0(\mathbf{n})^2,\, a_1(\mathbf{n})^2\big). \label{eq:N3_jsd}
+\end{align}
+In the symmetric case ($\theta_1=\theta_2=\theta_3=\theta$, $c=\cos\theta \ge s=\sin\theta$), the four sectors satisfy $a_0(00)=c^3 > a_1(00)=s^3$, $a_0(01)=a_0(10)=c^2 s > a_1(01)=a_1(10)=c s^2$, and $a_0(11)=c s^2 < a_1(11)=c^2 s$, yielding
+\begin{equation}
+  p_{\mathrm{JSD}}^{\mathrm{GHZ}_3}(\theta) = 2\sin^6\theta + 6\cos^2\theta\sin^4\theta = 2\sin^4\theta\,(3 - 2\sin^2\theta),
+  \label{eq:N3_jsd_sym}
+\end{equation}
+which outperforms synchronous DtS ($8\sin^6\theta$) by $\frac{3 - 2\sin^2\theta}{4\sin^2\theta}$ (e.g., $\frac{5}{16} = 0.3125$ vs.\ $0.1250$, a $2.50\times$ gain at $\theta=30^\circ$, Fig.~\ref{fig:N2_N3}(a)). Moreover, the $N=3$ fallback fidelity under un-filtered swapping is $F_{\mathrm{fb}}(N=3,\theta) = \frac{1}{2}[(c^3+s^3)^2 + 3(c^2 s + c s^2)^2]$, giving rapid convergence of $F(M)$ with round count $M$ (Fig.~\ref{fig:N2_N3}(b)), while Fig.~\ref{fig:N2_N3}(c) illustrates the single-copy $\ket{\mathrm{GHZ}_N}$ probability scaling across $N = 3\ldots 10$ for $\theta \in \{15^\circ, 30^\circ, 40^\circ\}$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig2_N2_N3_comparison.pdf}
+  \caption{Analytical comparison for symmetric links. (a) Single-copy $N=3$ and $N=4$ $\ket{\mathrm{GHZ}_N}$ success probability $p_{\mathrm{JSD}} = p_{\mathrm{StD}}$ vs.\ synchronous DtS ($p_{\mathrm{DtS}}^{\mathrm{sync}}$). (b) Finite-round fallback fidelity $F(M)$ at $\theta = 30^\circ$. (c) Single-copy $\ket{\mathrm{GHZ}_N}$ success probability vs.\ number of ground stations $N=3\ldots 10$ across $\theta \in \{15^\circ, 30^\circ, 40^\circ\}$, showing the parity-staircase advantage of JSD/StD over synchronous DtS.}
+  \label{fig:N2_N3}
+\end{figure}
+
+\subsection{General $N$-OGS Scaling: $\ket{\mathrm{GHZ}_N}$ vs.\ $W$/Dicke}
+
+\subsubsection{$N$-Qubit GHZ State ($\ket{\mathrm{GHZ}_N}$)}
+The $2^N$-state GHZ basis $\ket{\mathrm{GHZ}_{m,\mathbf{n}}} = \frac{1}{\sqrt{2}}(\ket{0,\mathbf{n}} + (-1)^m\ket{1,\bar{\mathbf{n}}})$ ($m\in\{0,1\}$, $\mathbf{n}\in\{0,1\}^{N-1}$) partitions $\mathbb{C}^{2^N}$ into $2^{N-1}$ orthogonal 2D sectors with amplitudes $a_0(\mathbf{n}) = c_1 \prod_{i=2}^N c_i^{1-n_i} s_i^{n_i}$ and $a_1(\mathbf{n}) = s_1 \prod_{i=2}^N s_i^{1-n_i} c_i^{n_i}$. Generalizing Eq.~\eqref{eq:N3_jsd}, the exact JSD (and StD) success probability is:
+\begin{equation}
+  p_{\mathrm{JSD}}^{\mathrm{GHZ}_N}(\boldsymbol{\theta}) = 2\sum_{\mathbf{n}\in\{0,1\}^{N-1}} \min\!\left(a_0(\mathbf{n})^2,\; a_1(\mathbf{n})^2\right) \xrightarrow{\text{sym }\theta} 2\sum_{k=0}^{N-1}\binom{N-1}{k} \min\!\left(c^{2(N-k)}s^{2k},\; s^{2(N-k)}c^{2k}\right).
+  \label{eq:ghz_N}
+\end{equation}
+Because balanced sectors ($k \approx N/2$) require little or no filtering, $p_{\mathrm{JSD}}^{\mathrm{GHZ}_N}$ decays much more slowly than $p_{\mathrm{DtS}}^{\mathrm{sync}} = (2\sin^2\theta)^N$, yielding a $5.00\times$ advantage at $N=4$ and $100.20\times$ at $N=10$ ($\theta=30^\circ$, Fig.~\ref{fig:N_scaling}).
+
+\subsubsection{$W_N$ and Symmetric Dicke States}
+Within any fixed Hamming-weight-$k$ subspace of dimension $\binom{N}{k}$, all computational-basis states carry identical amplitude $c^{N-k}s^k$ for symmetric links. Projecting onto an orthonormal Fourier--Dicke basis within weight $k$ therefore requires \emph{zero} Procrustean filtering, yielding $p_{W_N} = N(c^{2(N-1)}s^2 + s^{2(N-1)}c^2)$ ($k=1,N-1$) and $p_{\mathrm{Dicke}} = 1 - (c^{2N} + s^{2N})$ across all $k=1,\ldots,N-1$ (Fig.~\ref{fig:N_scaling}(a)), exceeding $\ket{\mathrm{GHZ}_N}$ by $1.50\times$ ($W_4$) and $2.18\times$ (all Dicke) at $N=4, \theta=30^\circ$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig3_N_scaling.pdf}
+  \caption{Scaling with number of ground stations $N=3\ldots 10$ at $\theta = 30^\circ$. (a) Single-round success probability comparing All Dicke ($k=1\ldots N-1$), $N$-qubit $W_N$, $N$-qubit GHZ (JSD), and synchronous GHZ (DtS). (b) Minimum rounds $M_{\min}$ required to achieve $1 - F \le 10^{-4}$.}
+  \label{fig:N_scaling}
+\end{figure}
+
+\subsection{Satellite Memory Dephasing and Depolarizing Noise}
+Under sequential satellite-memory $Z$-dephasing (Eq.~\eqref{eq:mem_deph}, with waiting-time flip probability $\lambda_i = [1 - e^{-(N-i)\gamma}]/2$ on satellite qubit $S_i$), two complementary results govern all three target families ($\ket{\mathrm{GHZ}_N}$, $\ket{W_N}$, $\ket{D_N^{(k)}}$) across JSD, StD, and DtS:
+\begin{enumerate}
+  \item \emph{Invariance of single-round success probability:} Because $\hat{Z}_{S_i}$ is diagonal in the computational basis $\{\ket{\mathbf{x}}\}$ and commutes with both the Procrustean filters and the total acceptance POVM element $\hat{E}_{\mathrm{succ}}^S = \sum_{\mathbf{k}} w_{\mathbf{k}}\ket{v_{\mathbf{k}}}\bra{v_{\mathbf{k}}}_S$, pure $Z$-dephasing leaves the single-round acceptance probability strictly unchanged, $P_{\mathrm{succ}}(\gamma) = P_{\mathrm{succ}}(0)$ (Appendix~B). If a finite memory cut-off $\tau_{\mathrm{cut}}$ is additionally imposed to discard stale qubits, the effective rate acquires the standard survival factor $1 - e^{-R_{\mathrm{fast}}\tau_{\mathrm{cut}}}$.
+  \item \emph{Target-dependent fidelity degradation:} By contrast, $Z$-dephasing transfers onto the post-selected ground-station state as $\hat{\varrho}_{\mathrm{out}}(\gamma) = \sum_{\mathbf{e}\in\{0,1\}^N} p(\mathbf{e})\,\hat{Z}_G^{\mathbf{e}}\ket{T_N}\bra{T_N}\hat{Z}_G^{\mathbf{e}}$, yielding closed-form $N$-station curves (Appendix~B). For $N=4$ at $\gamma = 0.10$ per hop (Fig.~\ref{fig:mem_werner}(a)), all three targets remain well above the $0.5$ genuine multipartite entanglement (GME) threshold, with a clear resilience hierarchy: $\ket{W_4}$ is the most resilient ($F = 0.8103$), followed by $\ket{\mathrm{GHZ}_4}$ ($0.7744$) and Dicke $\ket{D_4^{(2)}}$ ($0.7561$); even at $\gamma = 0.25$, all three remain above $0.5$ ($0.6231$, $0.6116$, and $0.5355$, respectively). Physically, $\ket{\mathrm{GHZ}_N}$ is preserved by all even-parity $Z$-error strings, while $\ket{W_N}$/$\ket{D_N^{(k)}}$ retain partial overlap $(1 - 2|\mathbf{e}|/N)^2$ (for $k=1$) even under single-qubit phase flips.
+\end{enumerate}
+
+For depolarizing Werner links (Eq.~\eqref{eq:werner_link}), single-copy central-node POVMs cannot purify isotropic noise. Swapping $N$ Werner links yields a structured GHZ-diagonal state; for $N=3$ symmetric links, $F_{\mathrm{swap}} = \frac{1 + 3p^2 + 4p^3}{8}$. Comparing multi-copy recurrence protocols reveals a \emph{regime reversal} from Stage~1: DtS (DEJMPS $\to$ Swap) outperforms StD (Swap $\to$ parity check $P_1$) in both fidelity ($0.7197$ vs.\ $0.7134$ at $F_{\mathrm{in}}=0.85$) and linear-optics success probability ($p_{\mathrm{GHZ}}$ vs.\ $p_{\mathrm{GHZ}}^2$ when unbuffered). In an asymmetric satellite--fibre hybrid network ($F_{\mathrm{sat}}=0.70, F_{\mathrm{fib}}=0.95$, Fig.~\ref{fig:mem_werner}(b)), \emph{bottleneck-only DtS} (distilling only the noisy satellite arm using 4 pairs instead of 6) achieves $F_{\mathrm{GHZ}}=0.6704$ with $4.56\times$ higher linear-optics success probability than unbuffered StD-$P_1$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig4_memory_dephasing.pdf}
+  \caption{(a) Post-JSD output fidelity vs.\ per-hop satellite memory dephasing $\gamma = \Delta t/\tau_{\mathrm{mem}}$ for all three $N=4$ targets ($\ket{W_4}$, $\ket{\mathrm{GHZ}_4}$, $\ket{D_4^{(2)}}$) at $\theta=30^\circ$; single-round $P_{\mathrm{succ}}(\gamma) = P_{\mathrm{succ}}(0)$ is invariant across all three targets. (b) Output GHZ fidelity in an asymmetric $N=3$ Werner star network ($F_{\mathrm{fib}}=0.95$) comparing Raw Swap, Sat-only DtS (4 pairs), Full DtS (6 pairs), and StD-$P_1$ (6 pairs).}
+  \label{fig:mem_werner}
+\end{figure}
+
+\subsection{Parameter-Space Contour Maps and Operational Strategy Recommendations}
+To establish operational strategy boundaries, Figs.~\ref{fig:pure_contours} and~\ref{fig:werner_contours} map the asymmetric $N=3$ parameter space across $(\theta_2,\theta_3)$ (pure links) and $(F_1,F_{2,3})$ (noisy Werner links, where $F_1$ is the fidelity of link $G_1 S_1$ and $F_{2,3}$ is the common fidelity of links $G_2 S_2$ and $G_3 S_3$):
+\begin{itemize}
+  \item \textbf{Pure-state asymmetric contours:} Fixing $\theta_1 = \pi/6$ and sweeping $(\theta_2,\theta_3) \in [0.15,\pi/4]^2$, \textbf{JSD} strictly outperforms synchronous DtS across the entire interior for $\ket{\mathrm{GHZ}_3}$ (Fig.~\ref{fig:pure_contours}(a), $>15\times$ at small $\theta$) and for $\ket{W_3}$ / $\ket{D_3^{(2)}}$ (Fig.~\ref{fig:pure_contours}(b), $>20\times$ at small $\theta$), while eliminating all OGS filtering hardware. Fig.~\ref{fig:pure_contours}(c) shows the optimal target-state partition under JSD: $\ket{W_3}/\ket{D_3^{(2)}}$ maximizes $P_{\mathrm{succ}}$ over most of the skewed interior, while $\ket{\mathrm{GHZ}_3}$ dominates as $\theta_2,\theta_3 \to \pi/4$.
+  \item \textbf{Mixed Werner contours and strategy map:} Sweeping $(F_1,F_{2,3}) \in [0.60,0.99]^2$ ($F_2=F_3=F_{2,3}$), Fig.~\ref{fig:werner_contours}(a) confirms that Full DtS yields strictly higher output fidelity than 2-Copy JSD/StD everywhere ($F_{\mathrm{DtS}}^{\mathrm{full}} - F_{\mathrm{JSD}} > 0$) and remains effective even below $F_{\mathrm{raw}} = 0.50$. For a target fidelity $F_{\mathrm{target}} = 0.65$ under linear-optics GHZ swapping ($p_{\mathrm{GHZ}} = 1/4$), Fig.~\ref{fig:werner_contours}(b) partitions the operational plane into five regimes: (i) \textbf{Raw Swap} ($F_{\mathrm{raw}} \ge 0.65$, 3 pairs); (ii) \textbf{2-Copy JSD} ($F_{\mathrm{JSD}} \ge 0.65 > F_{\mathrm{raw}}$, 1 swap, $4\times$ StD rate); (iii) \textbf{Bottleneck DtS} ($F_{\mathrm{DtS}}^{\mathrm{bn}} \ge 0.65 > F_{\mathrm{JSD}}$, 4 pairs when $F_1 \le F_{2,3}$ or 5 pairs when $F_1 > F_{2,3}$); (iv) \textbf{Full DtS} ($F_{\mathrm{DtS}}^{\mathrm{full}} \ge 0.65 > F_{\mathrm{DtS}}^{\mathrm{bn}}$, 6 pairs); and (v) \textbf{Multi-Round DtS} ($k \ge 2$).
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig6_pure_contours.pdf}
+  \caption{Pure-state $N=3$ asymmetric contour maps over $(\theta_2,\theta_3)$ at fixed $\theta_1=\pi/6$: (a) JSD advantage $P_{\mathrm{JSD}}/P_{\mathrm{DtS}}^{\mathrm{sync}}$ for $\ket{\mathrm{GHZ}_3}$; (b) JSD advantage for $\ket{W_3}$ and $\ket{D_3^{(2)}}$; (c) pure-state JSD recommendation map showing where $W_3/D_3^{(2)}$ vs.\ $\mathrm{GHZ}_3$ maximizes $P_{\mathrm{succ}}$ (with iso-contours of $P_{\mathrm{JSD}}^{\mathrm{best}}$).}
+  \label{fig:pure_contours}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig7_werner_contours.pdf}
+  \caption{Mixed Werner-state $N=3$ $\ket{\mathrm{GHZ}_3}$ contour maps over $(F_1,F_{2,3})$, where $F_1$ is the fidelity of link $G_1 S_1$ and $F_{2,3}$ is the common fidelity of links $G_2 S_2$ and $G_3 S_3$: (a) fidelity advantage $F_{\mathrm{DtS}}^{\mathrm{full}} - F_{\mathrm{JSD}}$ and the $F_{\mathrm{raw}}=0.50$ GME threshold; (b) five-regime operational strategy recommendation map for $F_{\mathrm{target}}=0.65$ under linear-optics GHZ swapping ($p_{\mathrm{GHZ}}=1/4$).}
+  \label{fig:werner_contours}
+\end{figure}
+
+Table~\ref{tab:strategy_rec} summarizes the optimal strategy selection across target states and channel regimes: \textbf{JSD} is optimal for all pure skewed links and for Werner channels satisfying $F_{\mathrm{JSD}} \ge F_{\mathrm{target}}$ (leveraging its single-swap rate advantage), whereas \textbf{Bottleneck-Only or Full DtS} is required when $F_{\mathrm{JSD}} < F_{\mathrm{target}}$ or for non-stabilizer $W$/Dicke targets under Werner noise.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Recommended operational strategy across target multipartite states and channel noise regimes.}
+  \label{tab:strategy_rec}
+  \begin{tabular}{@{}p{3.0cm}p{3.4cm}p{3.2cm}p{4.8cm}@{}}
+    \toprule
+    \textbf{Channel Model} & \textbf{Target State} & \textbf{Recommended Strategy} & \textbf{Key Operational Reason} \\
+    \midrule
+    Pure Skewed ($\theta_i < \pi/4$) & $\ket{\mathrm{GHZ}_N}$, $\ket{W_N}$, $\ket{D_N^{(k)}}$ & \textbf{JSD} & Matches optimal StD yield with 0 OGS filters; $2\times$--$>100\times$ sync DtS. \\
+    Werner ($F_{\mathrm{JSD}} \ge F_{\mathrm{target}}$) & $\ket{\mathrm{GHZ}_N}$ & \textbf{2-Copy JSD} & Equal $F_{\mathrm{out}}$ to StD with 1 swap ($p_{\mathrm{swap}}^{-1}\times$ linear-optics rate). \\
+    Werner ($F_{\mathrm{JSD}} < F_{\mathrm{target}}$) & $\ket{\mathrm{GHZ}_N}$ & \textbf{Bottleneck / Full DtS} & Highest $F_{\mathrm{out}}$; purifies below $F_{\mathrm{raw}}\le 0.5$ with 1 swap. \\
+    Werner (any $F_i > 0.5$) & $\ket{W_N}$, $\ket{D_N^{(k)}}$ & \textbf{DtS (2-qubit DEJMPS)} & Uses Clifford 2-qubit DEJMPS per arm; avoids non-Clifford OGS gates. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion}
+We have presented a unified Kraus-operator and numerical framework for joint multipartite entanglement swapping and distillation in single-satellite-to-$N$-OGS quantum networks ($N \ge 3$). By analyzing pure skewed links, depolarizing Werner channels, photon loss, and sequential satellite-memory $Z$-dephasing across $\ket{\mathrm{GHZ}_N}$, $\ket{W_N}$, and $\ket{D_N^{(k)}}$, our results establish three design principles:
+
+\begin{enumerate}
+  \item \emph{Pure skewed links favor JSD:} JSD matches optimal StD acceptance probabilities while eliminating all non-unitary ground-station filtering hardware, enabling 1SDI and untrusted-OGS operation. For $\theta=30^\circ$, JSD outperforms synchronous DtS by $5.00\times$ ($N=4$) to $100.20\times$ ($N=10$) for $\ket{\mathrm{GHZ}_N}$, while $\ket{W_N}$ and Dicke $\ket{D_N^{(k)}}$ projections achieve up to $2.18\times$ higher single-round yield than $\ket{\mathrm{GHZ}_N}$ at $N=4$.
+  \item \emph{Memory $Z$-dephasing preserves $P_{\mathrm{succ}}$ and exhibits target-dependent fidelity resilience:} Because $\hat{Z}_{S_i}$ commutes with computational-basis filters and the JSD acceptance POVM, pure satellite-memory $Z$-dephasing leaves $P_{\mathrm{succ}}(\gamma) = P_{\mathrm{succ}}(0)$ strictly invariant across all three target families and all three strategies (Appendix~B). Closed-form fidelity expressions show that all three $N=4$ targets remain well above the $0.5$ GME threshold up to $\gamma=0.25$, with $\ket{W_4}$ ($F=0.8103$ at $\gamma=0.10$) exhibiting the highest resilience because single-qubit phase flips retain non-zero overlap, followed by $\ket{\mathrm{GHZ}_4}$ ($0.7744$) and $\ket{D_4^{(2)}}$ ($0.7561$).
+  \item \emph{Depolarizing Werner noise induces a regime reversal:} Single-copy central-node POVMs cannot purify isotropic Werner noise; instead, multi-copy recurrence yields the five-regime $(F_1, F_{2,3})$ strategy map in Fig.~\ref{fig:werner_contours} and Table~\ref{tab:strategy_rec}. Whenever 2-copy JSD meets the target fidelity ($F_{\mathrm{JSD}} \ge F_{\mathrm{target}}$), it offers a $p_{\mathrm{swap}}^{-1}\times$ linear-optics rate advantage over StD; for stricter fidelity targets ($F_{\mathrm{JSD}} < F_{\mathrm{target}}$) or non-stabilizer $W$/Dicke states, Bottleneck-Only or Full DtS achieves the highest output fidelity ($F_{\mathrm{DtS}}^{\mathrm{full}} > F_{\mathrm{JSD}}$ everywhere) while requiring only a single multipartite swap.
+\end{enumerate}
+
+Future work will extend this framework to time-varying orbital pass losses and elevation-dependent link budgets~\cite{Paterson2026} and finite-key multipartite conference key agreement (CKA) rates~\cite{Islam2024}.
+
+\section*{Funding}
+S.G.\ acknowledges support from the Dream Lab grant at IIT Indore. D.K.L.O.\ acknowledges the UK National Quantum Technology Programme EPSRC Quantum Technology Hubs in Quantum Communications (EP/T001011/1) and Integrated Quantum Networks (EP/Z533208/1).
+
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\appendix
+\section{Explicit Kraus Operators for General $N$ ($N \ge 3$)}
+
+Let $\alpha_{\mathbf{x}} = \prod_{i=1}^N c_i^{1-x_i}s_i^{x_i}$ denote the computational-basis amplitudes of the $2N$-qubit pure link state $\ket{\Psi_{\mathrm{init}}} = \bigotimes_{i=1}^N (c_i\ket{00}+s_i\ket{11})_{G_i S_i} = \sum_{\mathbf{x}\in\{0,1\}^N}\alpha_{\mathbf{x}}\ket{\mathbf{x}}_G\ket{\mathbf{x}}_S$ (with $c_i = \cos\theta_i \ge s_i = \sin\theta_i$). For general $N$ ground stations ($N \ge 3$), DtS retains $\hat{K}_{\mathrm{DtS}}(\mathbf{k})$ from Eq.~\eqref{eq:dts_sync} with target-specific projective basis $\{\ket{B_{\mathbf{k}}}_S\}$, whereas JSD (Eq.~\eqref{eq:jsd_kraus_N}) constructs the satellite-side skewed measurement vectors $\{\ket{v_{\mathbf{k}}}_S, w_{\mathbf{k}}\}$ directly for each target family:
+\begin{enumerate}
+  \item \emph{GHZ state $\ket{\mathrm{GHZ}_N}$:} Partition $\{0,1\}^N$ into $2^{N-1}$ complementary pairs $\{0\mathbf{n}, 1\bar{\mathbf{n}}\}$ indexed by $\mathbf{n}\in\{0,1\}^{N-1}$ ($\bar{\mathbf{n}} = \mathbf{1}\oplus\mathbf{n}$). JSD uses $2^N$ Kraus operators $\hat{K}_{\mathrm{JSD}}(\mathbf{n},\pm) = (\hat{X}_G^{0\mathbf{n}}\hat{Z}_G^{\pm}) \otimes \sqrt{w_{\mathbf{n}}}\ket{v_{\mathbf{n}}^\pm}\bra{v_{\mathbf{n}}^\pm}_S$ ($\hat{Z}_G^+=\hat{I}$, $\hat{Z}_G^-=\hat{Z}_1$), where
+  \begin{equation}
+    \ket{v_{\mathbf{n}}^\pm} = \frac{\alpha_{1\bar{\mathbf{n}}}\ket{0\mathbf{n}} \pm \alpha_{0\mathbf{n}}\ket{1\bar{\mathbf{n}}}}{\sqrt{\alpha_{0\mathbf{n}}^2 + \alpha_{1\bar{\mathbf{n}}}^2}}, \qquad
+    w_{\mathbf{n}} = \frac{\alpha_{0\mathbf{n}}^2 + \alpha_{1\bar{\mathbf{n}}}^2}{2\max(\alpha_{0\mathbf{n}}^2, \alpha_{1\bar{\mathbf{n}}}^2)},
+  \end{equation}
+  yielding Eq.~\eqref{eq:ghz_N}. StD projects onto $\frac{1}{\sqrt{2}}(\ket{0\mathbf{n}}\pm\ket{1\bar{\mathbf{n}}})_S$ and applies the adaptive single-qubit filter $\mathrm{diag}(\alpha_{1\bar{\mathbf{n}}}/\alpha_{0\mathbf{n}}, 1)$ (or inverse) at $\mathrm{OGS}_1$, matching Eq.~\eqref{eq:ghz_N}.
+
+  \item \emph{Dicke states $\ket{D_N^{(k)}}$ and $\ket{W_N}$ ($k=1$):} Let $\{\ket{\mathbf{x}_r}\}_{r=0}^{d_k-1}$ enumerate the $d_k = \binom{N}{k}$ bitstrings of Hamming weight $k$, and set $\omega = e^{2\pi i/d_k}$. JSD projects onto the weight-$k$ subspace via $d_k$ Fourier-syndrome Kraus operators $\hat{K}_{\mathrm{JSD}}(m) = \hat{U}_{\mathrm{corr}}(m) \otimes \sqrt{w_k}\ket{v_m}\bra{v_m}_S$ ($m=0,\ldots,d_k-1$), with
+  \begin{equation}
+    \ket{v_m}_S = \mathcal{N}_k^{-1/2}\sum_{r=0}^{d_k-1} \omega^{mr}\alpha_{\mathbf{x}_r}^{-1}\ket{\mathbf{x}_r}_S, \qquad
+    w_k = \frac{\mathcal{N}_k}{d_k\max_r\alpha_{\mathbf{x}_r}^{-2}},
+  \end{equation}
+  with $\mathcal{N}_k = \sum_{r=0}^{d_k-1}\alpha_{\mathbf{x}_r}^{-2}$ and $\hat{U}_{\mathrm{corr}}(m) = \sum_{r=0}^{d_k-1}\omega^{-mr}\ket{\mathbf{x}_r}\bra{\mathbf{x}_r}_G$. Summing over $m$ cancels all off-diagonal terms and yields
+  \begin{equation}
+    \sum_{m=0}^{d_k-1} w_k\ket{v_m}\bra{v_m}_S = \sum_{r=0}^{d_k-1}\frac{\min_{r'}\alpha_{\mathbf{x}_{r'}}^2}{\alpha_{\mathbf{x}_r}^2}\ket{\mathbf{x}_r}\bra{\mathbf{x}_r}_S \le \hat{\Pi}_k,
+  \end{equation}
+  giving $P_{\mathrm{succ}}(D_N^{(k)}) = \binom{N}{k}\min_{|\mathbf{x}|=k}\alpha_{\mathbf{x}}^2$ (which reduces to $\binom{N}{k}c^{2(N-k)}s^{2k}$ for symmetric links, and $N c^{2(N-1)}s^2$ for $\ket{W_N}$).
+\end{enumerate}
+
+\section{Satellite Memory Dephasing: $P_{\mathrm{succ}}$ Invariance and $F_{\mathrm{out}}(\gamma)$ Derivations}
+For $N \ge 3$ links $\hat{\rho}_{\mathrm{init}} = \ket{\Psi_{\mathrm{init}}}\bra{\Psi_{\mathrm{init}}}$, sequential memory storage applies $\mathcal{E}_Z = \bigotimes_{i=1}^N \mathcal{E}_{Z,S_i}^{(i)}$ with flip probability $\lambda_i = \frac{1 - e^{-(N-i)\gamma}}{2}$ on $S_i$:
+\begin{equation}
+  \mathcal{E}_Z(\hat{\rho}_{\mathrm{init}}) = \sum_{\mathbf{e}\in\{0,1\}^N} p(\mathbf{e})\,\hat{Z}_S^{\mathbf{e}}\hat{\rho}_{\mathrm{init}}\hat{Z}_S^{\mathbf{e}}, \qquad
+  p(\mathbf{e}) = \prod_{i=1}^N \lambda_i^{e_i}(1-\lambda_i)^{1-e_i}, \qquad
+  \hat{Z}_S^{\mathbf{e}} = \bigotimes_{i=1}^N \hat{Z}_{S_i}^{e_i}.
+\end{equation}
+
+\paragraph{Proof of $P_{\mathrm{succ}}(\gamma) = P_{\mathrm{succ}}(0)$.}
+In JSD, the total acceptance POVM element on the satellite register $S$ is $\hat{E}_{\mathrm{succ}}^S = \sum_{\mathbf{k}} w_{\mathbf{k}}\ket{v_{\mathbf{k}}}\bra{v_{\mathbf{k}}}_S$ (Eq.~\eqref{eq:jsd_kraus_N}). For all three target families ($\ket{\mathrm{GHZ}_N}$, $\ket{W_N}$, $\ket{D_N^{(k)}}$) in the computational basis $\{\ket{\mathbf{x}}_S\}$, summing over the $\pm 1$ or Fourier syndrome phases within each measurement orbit cancels all off-diagonal elements $\bra{\mathbf{x}}\hat{E}_{\mathrm{succ}}^S\ket{\mathbf{x}'}$ ($\mathbf{x}\neq\mathbf{x}'$), so $\hat{E}_{\mathrm{succ}}^S$ is strictly diagonal in $\{\ket{\mathbf{x}}_S\}$. Because $\hat{Z}_S^{\mathbf{e}}$ is also diagonal in $\{\ket{\mathbf{x}}_S\}$, $[\hat{Z}_S^{\mathbf{e}}, \hat{E}_{\mathrm{succ}}^S] = 0$ for every $\mathbf{e}\in\{0,1\}^N$, giving
+\begin{equation}
+  P_{\mathrm{succ}}(\gamma) = \sum_{\mathbf{e}\in\{0,1\}^N} p(\mathbf{e})\,\Tr\!\left[\hat{E}_{\mathrm{succ}}^S \hat{Z}_S^{\mathbf{e}}\hat{\rho}_S\hat{Z}_S^{\mathbf{e}}\right] = \sum_{\mathbf{e}\in\{0,1\}^N} p(\mathbf{e})\,\Tr\!\left[\hat{E}_{\mathrm{succ}}^S\hat{\rho}_S\right] = P_{\mathrm{succ}}(0).
+\end{equation}
+The same invariance holds for DtS (ground-station Procrustean filters $\hat{F}_i$ commute with $\hat{Z}_{S_i}$, and the satellite projective swap is trace-preserving or diagonal in the fixed-weight subspace) and StD (the satellite swap/subspace projection preserves the computational-basis diagonal weights read by the ground-station filters).
+
+\paragraph{Closed-form output fidelities $F_{\mathrm{out}}(\gamma)$.}
+Because $\hat{Z}_S^{\mathbf{e}}$ commutes with the computational-basis amplitudes of $\ket{\Psi_{\mathrm{init}}} = \sum_{\mathbf{x}} \alpha_{\mathbf{x}}\ket{\mathbf{x}}_G\ket{\mathbf{x}}_S$, a satellite phase-flip string $\hat{Z}_S^{\mathbf{e}}$ acts identically to $\hat{Z}_G^{\mathbf{e}}$ on the post-selected ground-station target $\ket{T_N}$. Summing over all accepted outcomes $\mathbf{k}$ therefore yields $\hat{\rho}_{\mathrm{out}}(\gamma) = \sum_{\mathbf{e}\in\{0,1\}^N} p(\mathbf{e})\,\hat{Z}_G^{\mathbf{e}}\ket{T_N}\bra{T_N}\hat{Z}_G^{\mathbf{e}}$, with fidelity
+\begin{equation}
+  F_{\mathrm{out}}(\gamma) = \sum_{\mathbf{e}\in\{0,1\}^N} p(\mathbf{e})\,\left|\bra{T_N}\hat{Z}_G^{\mathbf{e}}\ket{T_N}\right|^2.
+  \label{eq:f_out_deph_general}
+\end{equation}
+Evaluating Eq.~\eqref{eq:f_out_deph_general} for each target family gives:
+\begin{itemize}
+  \item \emph{GHZ state $\ket{\mathrm{GHZ}_N}$:} Since $\bra{\mathrm{GHZ}_N}\hat{Z}_G^{\mathbf{e}}\ket{\mathrm{GHZ}_N} = \frac{1 + (-1)^{|\mathbf{e}|}}{2}$, all even-parity $Z$-error strings preserve $\ket{\mathrm{GHZ}_N}$ and odd-parity strings give orthogonal $\ket{\mathrm{GHZ}_N^-}$:
+  \begin{equation}
+    F_{\mathrm{GHZ}_N}(\gamma) = \frac{1}{2}\left[1 + \prod_{i=1}^N (1 - 2\lambda_i)\right] = \frac{1 + \exp\!\big[-\frac{N(N-1)}{2}\gamma\big]}{2}.
+  \end{equation}
+  \item \emph{Dicke state $\ket{D_N^{(k)}}$ and $\ket{W_N}$ ($k=1$):} Expanding $\ket{D_N^{(k)}} = \binom{N}{k}^{-1/2}\sum_{|\mathbf{x}|=k}\ket{\mathbf{x}}$ in Eq.~\eqref{eq:f_out_deph_general} yields
+  \begin{equation}
+    F_{D_N^{(k)}}(\gamma) = \sum_{\mathbf{e}\in\{0,1\}^N} p(\mathbf{e})\left[\frac{1}{\binom{N}{k}}\sum_{\substack{\mathbf{x}\in\{0,1\}^N \\ |\mathbf{x}|=k}} (-1)^{\mathbf{e}\cdot\mathbf{x}}\right]^2,
+  \end{equation}
+  which for $\ket{W_N}$ ($k=1$) simplifies via $\sum_{j=1}^N (-1)^{e_j} = N - 2|\mathbf{e}|$ to
+  \begin{equation}
+    F_{W_N}(\gamma) = \sum_{\mathbf{e}\in\{0,1\}^N} p(\mathbf{e})\left(1 - \frac{2|\mathbf{e}|}{N}\right)^2.
+  \end{equation}
+  Unlike $\ket{\mathrm{GHZ}_N}$, single-qubit phase flips ($|\mathbf{e}|=1$) on $\ket{W_N}$ retain non-zero overlap $(1 - 2/N)^2$ ($1/4$ at $N=4$), explaining the superior dephasing resilience of $\ket{W_4}$ in Fig.~\ref{fig:mem_werner}(a).
+\end{itemize}
+
+\section{Explicit $N=3$ $\ket{\mathrm{GHZ}_3}$ JSD Derivation and $\ket{W_3}$ Rescue from $\hat{E}_{\mathrm{fail}}$}
+To enable independent analytical verification of all Kraus operators, post-measurement states, and probabilities, we work out the $N=3$ tripartite $\ket{\mathrm{GHZ}_3}$ protocol in full detail.
+
+\subsection*{C.1 Input State and Sector Decomposition}
+For three pure skewed links $\ket{\psi_i}_{G_i S_i} = c_i\ket{00}_{G_i S_i} + s_i\ket{11}_{G_i S_i}$ ($c_i=\cos\theta_i \ge s_i=\sin\theta_i > 0$), the $6$-qubit input state across $(G_1 G_2 G_3, S_1 S_2 S_3)$ is
+\begin{equation}
+  \ket{\Psi_{\mathrm{init}}}_{GS} = \sum_{\mathbf{x}\in\{0,1\}^3} \alpha_{\mathbf{x}}\ket{\mathbf{x}}_G\ket{\mathbf{x}}_S
+  = \sum_{\mathbf{n}\in\{0,1\}^2} \Big(a_0(\mathbf{n})\ket{0,\mathbf{n}}_G\ket{0,\mathbf{n}}_S + a_1(\mathbf{n})\ket{1,\bar{\mathbf{n}}}_G\ket{1,\bar{\mathbf{n}}}_S\Big),
+\end{equation}
+where $\alpha_{\mathbf{x}} = \prod_{i=1}^3 c_i^{1-x_i} s_i^{x_i}$, $a_0(\mathbf{n}) = \alpha_{0\mathbf{n}}$, and $a_1(\mathbf{n}) = \alpha_{1\bar{\mathbf{n}}}$ across $\mathbf{n}=(n_2,n_3)\in\{00,01,10,11\}$. For symmetric links ($\theta_i=\theta$, $c\ge s$): $a_0(00)=c^3, a_1(00)=s^3$; $a_0(01)=a_0(10)=c^2 s, a_1(01)=a_1(10)=c s^2$; and $a_0(11)=c s^2, a_1(11)=c^2 s$.
+
+\subsection*{C.2 All 8 Success POVMs, Post-Correction GS States ($F=1$), and Probabilities}
+The satellite applies a $9$-outcome POVM $\{\hat{E}_{\mathbf{n},\pm}\}_{\mathbf{n}\in\{0,1\}^2,\pm} \cup \{\hat{E}_{\mathrm{fail}}^{\mathrm{JSD}}\}$ on $S$, where each success outcome $(\mathbf{n},\pm)$ has $\hat{E}_{\mathbf{n},\pm} = w_{\mathbf{n}}\ket{v_{\mathbf{n}}^\pm}\bra{v_{\mathbf{n}}^\pm}_S$ and $\hat{K}_{\mathrm{JSD}}(\mathbf{n},\pm) = \hat{U}_{\mathrm{corr}}(\mathbf{n},\pm)\big(\hat{I}_8^{(G)}\otimes\sqrt{w_{\mathbf{n}}}\ket{v_{\mathbf{n}}^\pm}\bra{v_{\mathbf{n}}^\pm}_S\big)$, with
+\begin{equation}
+  \ket{v_{\mathbf{n}}^\pm}_S = \frac{a_1(\mathbf{n})\ket{0,\mathbf{n}}_S \pm a_0(\mathbf{n})\ket{1,\bar{\mathbf{n}}}_S}{\sqrt{a_0(\mathbf{n})^2 + a_1(\mathbf{n})^2}}, \qquad
+  w_{\mathbf{n}} = \frac{a_0(\mathbf{n})^2 + a_1(\mathbf{n})^2}{2\max\!\big(a_0(\mathbf{n})^2,\, a_1(\mathbf{n})^2\big)}.
+\end{equation}
+Evaluating $\bra{v_{\mathbf{n}}^\pm}_S \ket{\Psi_{\mathrm{init}}}_{GS}$ equalizes both sector amplitudes to $a_0(\mathbf{n})a_1(\mathbf{n})$, leaving the factorized state $\frac{\ket{0,\mathbf{n}}_G \pm \ket{1,\bar{\mathbf{n}}}_G}{\sqrt{2}}\otimes\ket{v_{\mathbf{n}}^\pm}_S$ with probability $p_{\mathbf{n},\pm} = \min\!\big(a_0(\mathbf{n})^2, a_1(\mathbf{n})^2\big)$. Applying $\hat{U}_{\mathrm{corr}}(\mathbf{n},\pm)$ maps every case to exact $\ket{\mathrm{GHZ}_3}_G$ ($F=1$), as listed in Table~\ref{tab:N3_toy}:
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{Explicit decomposition of all $8$ success POVM outcomes for $N=3$ $\ket{\mathrm{GHZ}_3}$ JSD.}
+  \label{tab:N3_toy}
+  \begin{tabular}{@{}clllll@{}}
+    \toprule
+    $(\mathbf{n},\pm)$ & Pre-corr.\ GS state & $\hat{U}_{\mathrm{corr}}(\mathbf{n},\pm)$ & Post-corr.\ GS & Satellite state $\ket{v_{\mathbf{n}}^\pm}_S$ & $p_{\mathbf{n},\pm}$ (sym.\ $\theta$) \\
+    \midrule
+    $(00,+)$ & $\frac{\ket{000}+\ket{111}}{\sqrt{2}}$ & $\hat{I}_1\otimes\hat{I}_2\otimes\hat{I}_3$ & $\ket{\mathrm{GHZ}_3}_G$ ($F=1$) & $\frac{a_1(00)\ket{000}+a_0(00)\ket{111}}{\sqrt{a_0^2+a_1^2}}$ & $s^6$ \\
+    $(00,-)$ & $\frac{\ket{000}-\ket{111}}{\sqrt{2}}$ & $\hat{Z}_1\otimes\hat{I}_2\otimes\hat{I}_3$ & $\ket{\mathrm{GHZ}_3}_G$ ($F=1$) & $\frac{a_1(00)\ket{000}-a_0(00)\ket{111}}{\sqrt{a_0^2+a_1^2}}$ & $s^6$ \\
+    $(01,+)$ & $\frac{\ket{001}+\ket{110}}{\sqrt{2}}$ & $\hat{I}_1\otimes\hat{I}_2\otimes\hat{X}_3$ & $\ket{\mathrm{GHZ}_3}_G$ ($F=1$) & $\frac{a_1(01)\ket{001}+a_0(01)\ket{110}}{\sqrt{a_0^2+a_1^2}}$ & $c^2 s^4$ \\
+    $(01,-)$ & $\frac{\ket{001}-\ket{110}}{\sqrt{2}}$ & $\hat{Z}_1\otimes\hat{I}_2\otimes\hat{X}_3$ & $\ket{\mathrm{GHZ}_3}_G$ ($F=1$) & $\frac{a_1(01)\ket{001}-a_0(01)\ket{110}}{\sqrt{a_0^2+a_1^2}}$ & $c^2 s^4$ \\
+    $(10,+)$ & $\frac{\ket{010}+\ket{101}}{\sqrt{2}}$ & $\hat{I}_1\otimes\hat{X}_2\otimes\hat{I}_3$ & $\ket{\mathrm{GHZ}_3}_G$ ($F=1$) & $\frac{a_1(10)\ket{010}+a_0(10)\ket{101}}{\sqrt{a_0^2+a_1^2}}$ & $c^2 s^4$ \\
+    $(10,-)$ & $\frac{\ket{010}-\ket{101}}{\sqrt{2}}$ & $\hat{Z}_1\otimes\hat{X}_2\otimes\hat{I}_3$ & $\ket{\mathrm{GHZ}_3}_G$ ($F=1$) & $\frac{a_1(10)\ket{010}-a_0(10)\ket{101}}{\sqrt{a_0^2+a_1^2}}$ & $c^2 s^4$ \\
+    $(11,+)$ & $\frac{\ket{011}+\ket{100}}{\sqrt{2}}$ & $\hat{I}_1\otimes\hat{X}_2\otimes\hat{X}_3$ & $\ket{\mathrm{GHZ}_3}_G$ ($F=1$) & $\frac{a_1(11)\ket{011}+a_0(11)\ket{100}}{\sqrt{a_0^2+a_1^2}}$ & $c^2 s^4$ \\
+    $(11,-)$ & $\frac{\ket{011}-\ket{100}}{\sqrt{2}}$ & $\hat{Z}_1\otimes\hat{X}_2\otimes\hat{X}_3$ & $\ket{\mathrm{GHZ}_3}_G$ ($F=1$) & $\frac{a_1(11)\ket{011}-a_0(11)\ket{100}}{\sqrt{a_0^2+a_1^2}}$ & $c^2 s^4$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Summing all $8$ entries recovers Eq.~\eqref{eq:N3_jsd} and Eq.~\eqref{eq:N3_jsd_sym} ($P_{\mathrm{JSD}}^{\mathrm{GHZ}_3}(30^\circ) = \frac{5}{16} = 0.3125$).
+
+\subsection*{C.3 9th (Failed) POVM and Rescuing Exact $\ket{W_3}_G$ ($F_{W_3}=1$)}
+Summing $\hat{E}_{\mathbf{n},+}+\hat{E}_{\mathbf{n},-}$ cancels off-diagonal terms, leaving a diagonal rank-$4$ failure POVM:
+\begin{equation}
+  \hat{E}_{\mathrm{fail}}^{\mathrm{JSD}} = \hat{I}_8^{(S)} - \sum_{\mathbf{n}\in\{0,1\}^2}(\hat{E}_{\mathbf{n},+}+\hat{E}_{\mathbf{n},-})
+  = \sum_{\mathbf{n}\in\{0,1\}^2}\left(1 - \frac{\min(a_0^2,a_1^2)}{\max(a_0^2,a_1^2)}\right)\ket{\mathbf{x}_{\mathrm{dom}}(\mathbf{n})}\bra{\mathbf{x}_{\mathrm{dom}}(\mathbf{n})}_S,
+\end{equation}
+where $\mathbf{x}_{\mathrm{dom}}(\mathbf{n}) = 0\mathbf{n}$ if $a_0(\mathbf{n})\ge a_1(\mathbf{n})$ and $1\bar{\mathbf{n}}$ otherwise. Applying $\hat{K}_{\mathrm{fail}}^{\mathrm{JSD}} = \hat{I}_8^{(G)}\otimes\sqrt{\hat{E}_{\mathrm{fail}}^{\mathrm{JSD}}}$ yields the joint $6$-qubit post-measured state ($P_{\mathrm{fail}} = 1 - P_{\mathrm{JSD}}^{\mathrm{GHZ}_3}$):
+\begin{equation}
+  \ket{\Psi_{\mathrm{fail}}}_{GS} = \frac{1}{\sqrt{P_{\mathrm{fail}}}}\sum_{\mathbf{n}\in\{0,1\}^2}\sqrt{\big|a_0(\mathbf{n})^2 - a_1(\mathbf{n})^2\big|}\;\ket{\mathbf{x}_{\mathrm{dom}}(\mathbf{n})}_G\otimes\ket{\mathbf{x}_{\mathrm{dom}}(\mathbf{n})}_S.
+\end{equation}
+For symmetric links ($c>s$), $\mathbf{x}_{\mathrm{dom}}$ spans $\{000,001,010,100\}$:
+\begin{equation}
+  \begin{aligned}
+    \ket{\Psi_{\mathrm{fail}}(\theta)}_{GS} &= \frac{1}{\sqrt{1 - 2s^6 - 6c^2 s^4}}\Big[\sqrt{c^6-s^6}\,\ket{000}_G\ket{000}_S \\
+    &\qquad + cs\sqrt{c^2-s^2}\,\big(\ket{001}_G\ket{001}_S + \ket{010}_G\ket{010}_S + \ket{100}_G\ket{100}_S\big)\Big].
+  \end{aligned}
+\end{equation}
+Tracing out either register leaves $\hat{\rho}_G^{\mathrm{fail}} = \hat{\rho}_S^{\mathrm{fail}}$ as a zero-entanglement diagonal mixture ($\frac{13}{22}\ket{000}\bra{000} + \frac{3}{22}(\ket{001}\bra{001}+\ket{010}\bra{010}+\ket{100}\bra{100})$ at $\theta=30^\circ$). However, if the satellite keeps $S$ coherent and applies a second $4$-outcome projective measurement
+\begin{equation}
+  \Big\{\ket{000}\bra{000}_S,\; \ket{W_3^{(0)}}\bra{W_3^{(0)}}_S,\; \ket{W_3^{(1)}}\bra{W_3^{(1)}}_S,\; \ket{W_3^{(2)}}\bra{W_3^{(2)}}_S\Big\},
+\end{equation}
+with $\ket{W_3^{(k)}}_S = \frac{1}{\sqrt{3}}(\ket{001}+\omega^k\ket{010}+\omega^{2k}\ket{100})_S$ ($\omega=e^{2\pi i/3}$), any outcome $k\in\{0,1,2\}$ followed by local phase correction $\mathrm{diag}(1,\omega^{2k})_1 \otimes \mathrm{diag}(1,\omega^k)_2 \otimes \hat{I}_3$ projects $G$ onto exact $\ket{W_3}_G = \frac{1}{\sqrt{3}}(\ket{001}+\ket{010}+\ket{100})_G$ ($F_{W_3}=1$) with rescued probability $P_{\mathrm{rescue}}^{W_3}(\theta) = 3c^2 s^2(c^2 - s^2)$ ($= \frac{9}{32} = 0.28125$ at $\theta=30^\circ$), raising total unit-fidelity tripartite GME yield to $\frac{5}{16} + \frac{9}{32} = \frac{19}{32} = 0.59375$.
+
+\end{document}
