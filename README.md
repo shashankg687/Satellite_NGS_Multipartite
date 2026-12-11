@@ -4,7 +4,7 @@
 
 ## Overview
 
-This repository contains the manuscript, companion analytical derivations, figure-generation scripts, and Mathematica verification notebooks for multipartite entanglement distribution in a single-satellite-to-$N$-optical-ground-station (OGS) star network ($N \ge 3$).
+This repository accompanies our work on multipartite entanglement distribution in a single-satellite-to-$N$-optical-ground-station (OGS) star network ($N \ge 3$). *(The LaTeX manuscript is maintained separately on Overleaf.)*
 
 We compare three operational strategies for preparing high-fidelity $N$-party entangled resource states ($\ket{\mathrm{GHZ}_N}$, $\ket{W_N}$, and symmetric Dicke states $\ket{D_N^{(k)}}$) across $N$ ground stations:
 1. **Distill-then-Swap (DtS):** Per-link Procrustean filtering (pure skewed links) or two-copy DEJMPS recurrence (Werner links) followed by multipartite swapping at the satellite.
@@ -23,31 +23,5 @@ We compare three operational strategies for preparing high-fidelity $N$-party en
 ```text
 .
 ├── README.md
-├── manuscript/
-│   ├── main.tex                       # Main LaTeX manuscript
-│   ├── main.pdf                       # Compiled manuscript PDF
-│   ├── refs.bib                       # BibTeX bibliography (33 references)
-│   ├── main.bbl                       # Compiled bibliography
-│   ├── Mathematical_Note.tex / .pdf   # Extended N-station and N=3 derivations
-│   ├── GHZ_JSD.tex / .pdf             # Standalone N=3 GHZ JSD & W3 rescue note
-│   ├── generate_figures.py            # Python script to regenerate manuscript plots
-│   └── fig*.png / fig*.pdf            # Manuscript figures
 └── mathematica_notebook/              # Mathematica verification notebooks
-```
-
-## Building the Manuscript & Figures
-
-To regenerate the numerical figures (requires `numpy`, `scipy`, `matplotlib`):
-```bash
-cd manuscript
-python3 generate_figures.py
-```
-
-To compile the main manuscript PDF:
-```bash
-cd manuscript
-pdflatex main.tex
-bibtex main
-pdflatex main.tex
-pdflatex main.tex
 ```
